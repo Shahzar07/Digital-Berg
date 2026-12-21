@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Infrastructure – DigitalBerg</title>
+  <meta name="description" content="Tailored bare metal, private cloud and networking, designed with you and run by DigitalBerg.">
+  <!-- Preview build: keep out of search engines. Remove this line when the site goes live on digitalberg.com. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://digitalberg.com/custom-infrastructure/">
+  <meta property="og:title" content="Custom Infrastructure – DigitalBerg">
+  <meta property="og:description" content="Tailored bare metal, private cloud and networking, designed with you and run by DigitalBerg.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@DigitalBergCS">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#070B12">
+  <script>
+    (function () { try { var t = localStorage.getItem('db-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+    // Hero design A, B or C. HERO_DEFAULT is what visitors see; ?hero=b previews another.
+    // In WordPress this becomes a theme option so the hero can be swapped from the admin.
+    (function () { var HERO_DEFAULT = 'a'; var h = (new URLSearchParams(location.search).get('hero') || '').toLowerCase(); document.documentElement.setAttribute('data-hero', /^[abc]$/.test(h) ? h : HERO_DEFAULT); })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <!-- generic app glyphs for the marquee -->
+  <symbol id="a-web" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c4 4 4 20 0 24M16 4c-4 4-4 20 0 24"/></g></symbol>
+  <symbol id="a-box" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 4l11 6v12l-11 6-11-6V10z"/><path d="M5 10l11 6 11-6M16 16v12"/></g></symbol>
+  <symbol id="a-db" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="16" cy="8" rx="10" ry="4"/><path d="M6 8v16c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4"/></g></symbol>
+  <symbol id="a-term" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="24" height="20" rx="3"/><path d="M9 13l4 3-4 3M15 20h7"/></g></symbol>
+  <symbol id="a-code" viewBox="0 0 32 32"><path d="M11 9l-7 7 7 7M21 9l7 7-7 7M18 6l-4 20" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="a-flow" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="16" r="3"/><circle cx="25" cy="8" r="3"/><circle cx="25" cy="24" r="3"/><path d="M10 16h5c3 0 3-8 7-8M15 16c3 0 3 8 7 8"/></g></symbol>
+  <symbol id="a-game" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h14a6 6 0 016 6v2a5 5 0 01-9 3l-1-1h-6l-1 1a5 5 0 01-9-3v-2a6 6 0 016-6z"/><path d="M10 14v5M7.5 16.5h5"/><circle cx="21" cy="15" r="1" fill="currentColor"/><circle cx="23.5" cy="18" r="1" fill="currentColor"/></g></symbol>
+  <symbol id="a-win" viewBox="0 0 32 32"><path d="M5 7l10-1.5v9.5H5zM17 5.2L27 4v11H17zM5 17h10v9.5L5 25zM17 17h10v11l-10-1.3z" fill="currentColor"/></symbol>
+  <symbol id="a-git" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="9" cy="25" r="3"/><circle cx="23" cy="12" r="3"/><path d="M9 10v12M23 15c0 5-14 3-14 7"/></g></symbol>
+  <symbol id="a-ai" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4M13 19l3-7 3 7M14 17h4"/></g></symbol>
+  <symbol id="a-lock" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="14" width="18" height="13" rx="2"/><path d="M11 14V10a5 5 0 0110 0v4M16 19v3"/></g></symbol>
+  <symbol id="a-mail" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 9 12-9"/></g></symbol>
+  <symbol id="a-apple" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="6" width="22" height="15" rx="2"/><path d="M12 26h8M16 21v5"/></g></symbol>
+  <symbol id="a-chart" viewBox="0 0 32 32"><path d="M5 26h22M8 21l6-7 5 4 8-10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="a-cloud" viewBox="0 0 32 32"><path d="M10 24a6 6 0 01-.5-12A8 8 0 0125 13a5.5 5.5 0 01-1 11z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="a-mc" viewBox="0 0 32 32"><path d="M16 4l11 6-11 6-11-6z" fill="currentColor" opacity=".9"/><path d="M5 10v12l11 6V16zM27 10v12l-11 6V16z" fill="currentColor" opacity=".45"/><path d="M5 13l3 1.6v2L5 15zM11 16.2l3 1.6v2l-3-1.6zM21 18l3-1.6v2L21 20z" fill="currentColor" opacity=".9"/></symbol>
+  <symbol id="a-ru" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="5"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M6.8 25.2l3.5-3.5M21.7 10.3l3.5-3.5"/></g></symbol>
+  <symbol id="a-ar" viewBox="0 0 32 32"><g fill="currentColor"><path d="M16 15c4 0 7 4 7 8 0 3-3 5-7 5s-7-2-7-5c0-4 3-8 7-8z"/><path d="M8 14L4 5l7 6zM16 12l-1.5-9h3zM24 14l4-9-7 6z"/></g></symbol>
+  <symbol id="a-srv" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="22" height="9" rx="2"/><rect x="5" y="18" width="22" height="9" rx="2"/></g><g fill="currentColor"><circle cx="10" cy="9.5" r="1.4"/><circle cx="10" cy="22.5" r="1.4"/><rect x="15" y="8.6" width="8" height="1.8"/><rect x="15" y="21.6" width="8" height="1.8"/></g></symbol>
+  <symbol id="a-shield" viewBox="0 0 32 32"><path d="M16 4l10 4v7c0 7-5 11-10 13-5-2-10-6-10-13V8zM11.5 16l3 3 6-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 3A1.9 1.9 0 104.5 6.8 1.9 1.9 0 004.5 3zM2.8 8.5h3.4V21H2.8zM9 8.5h3.2v1.7c.5-.9 1.7-2 3.6-2 3.8 0 4.5 2.5 4.5 5.7V21h-3.4v-6.4c0-1.5 0-3.5-2.1-3.5s-2.4 1.6-2.4 3.4V21H9z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8.5V6.8c0-.8.5-1 .9-1H17V2.1L14 2c-3.3 0-4 2.5-4 4.1v2.4H7.9V12H10v10h4V12h2.8l.4-3.5z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 20l1.2-4A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1z"/><path fill="currentColor" d="M9 8.2c.2-.4.5-.4.8-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.8 1.3 1.8 2.1 3 2.6.2.1.4 0 .5-.1l.6-.8c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.4 0 .5-.1 1.2-.6 1.6-.6.5-1.5.7-2.6.4-2-.6-4.6-2.7-5.6-4.9-.5-1.1-.3-2.2.3-2.8z"/></symbol>
+  <symbol id="i-dock" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16h22c2 0 3-1 4-3 1 1 1 3 0 4-2 6-7 9-14 9-6 0-10-3-12-10z"/><path d="M7 12h4v4H7zM11 12h4v4h-4zM15 12h4v4h-4zM11 8h4v4h-4z"/></g></symbol>
+  <symbol id="i-py" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4c-6 0-6 2.5-6 4v3h6v1H7c-2.5 0-4 2-4 5.5S4.5 23 7 23h3v-3.5c0-2 1.5-3.5 3.5-3.5h5c2 0 3.5-1.5 3.5-3.5V8c0-2-1.5-4-6-4z"/><path d="M16 28c6 0 6-2.5 6-4v-3h-6v-1h9c2.5 0 4-2 4-5.5S27.5 9 25 9h-3v3.5"/></g><circle cx="13" cy="7.5" r="1.2" fill="currentColor"/><circle cx="19" cy="24.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="26" height="14" rx="2"/><circle cx="12" cy="16" r="4"/><circle cx="22" cy="16" r="2"/><path d="M6 23v3M10 23v3M14 23v3"/></g></symbol>
+</svg>
+
+<header class="header" id="header">
+  <div class="wrap header__inner">
+    <a href="index.html" class="logo" aria-label="DigitalBerg home">
+      <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" class="logo__bg"/><g fill="none" class="logo__fg" stroke-width="5"><circle cx="19" cy="38" r="8"/><circle cx="45" cy="38" r="8"/></g><rect x="24.5" y="15" width="5" height="31" rx="1.2" class="logo__fill"/><rect x="34.5" y="15" width="5" height="31" rx="1.2" class="logo__fill"/><circle cx="51" cy="15.5" r="3.6" class="logo__led"/></svg>
+      <span class="logo__word">Digital<b>Berg</b></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav__list">
+        <li class="nav__item has-mega">
+          <button class="nav__link" type="button" aria-expanded="false">Products <svg width="12" height="12"><use href="#i-chev"/></svg></button>
+          <div class="mega">
+            <div class="mega__grid">
+              <div class="mega__col">
+                <p class="mega__title">VPS / Cloud</p>
+                <a href="https://my.digitalberg.com/store/ssd-vps"><strong>Linux SSD VPS</strong><span>Scalable virtual servers</span></a>
+                <a href="https://my.digitalberg.com/store/ai-ready-vps"><strong>AI-Ready VPS</strong><span>Intel, Ryzen and EPYC plans</span></a>
+                <a href="https://my.digitalberg.com/store/windows-vps-hosting"><strong>Windows VPS</strong><span>Ryzen CPUs, NVMe storage</span></a>
+                <a href="https://my.digitalberg.com/store/macos-vps"><strong>macOS VPS</strong><span>Remote Mac environments</span></a>
+                <a href="https://my.digitalberg.com/store/openstack-vps"><strong>OpenStack VPS</strong><span>VPS performance, cloud availability</span></a>
+              </div>
+              <div class="mega__col">
+                <p class="mega__title">Dedicated</p>
+                <a href="https://my.digitalberg.com/store/dedicated-servers"><strong>Dedicated Servers</strong><span>Built for speed and control</span></a>
+                <a href="https://my.digitalberg.com/store/instant-dedicated-servers-usa"><strong>Instant USA Servers</strong><span>Pre-configured and ready</span></a>
+                <a href="https://my.digitalberg.com/store/digitalberg-enterprise-servers"><strong>Enterprise Servers</strong><span>Production and private cloud</span></a>
+                <a href="https://my.digitalberg.com/store/digitalberg-infrastrcture-servers"><strong>Infrastructure Servers</strong><span>Mission-critical operations</span></a>
+                <a href="custom-infrastructure.html"><strong>Custom Infrastructure</strong><span>Designed with you</span></a>
+              </div>
+              <div class="mega__col">
+                <p class="mega__title">Hosting</p>
+                <a href="https://my.digitalberg.com/store/ssd-hosting"><strong>Web Hosting</strong><span>Free and paid SSD packages</span></a>
+                <a href="https://my.digitalberg.com/store/codeguard"><strong>Website Backup</strong><span>Automated website backups</span></a>
+                <a href="https://my.digitalberg.com/store/vpn"><strong>VPN</strong><span>Private, secure connectivity</span></a>
+              </div>
+              <div class="mega__col">
+                <p class="mega__title">Gaming</p>
+                <a href="https://my.digitalberg.com/store/game-servers"><strong>Game Servers</strong><span>Minecraft, Rust, ARK and more</span></a>
+                <a href="https://my.digitalberg.com/store/digitalberg-game-servers"><strong>Dedicated Game Servers</strong><span>Enterprise-grade game hosting</span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item has-mega">
+          <button class="nav__link" type="button" aria-expanded="false">Solutions <svg width="12" height="12"><use href="#i-chev"/></svg></button>
+          <div class="mega mega--sm">
+            <div class="mega__grid mega__grid--2">
+              <div class="mega__col">
+                <p class="mega__title">Use cases</p>
+                <a href="https://my.digitalberg.com/store/ai-ready-vps"><strong>AI &amp; LLM applications</strong><span>Self-hosted AI on VPS</span></a>
+                <a href="https://my.digitalberg.com/store/windows-vps-hosting"><strong>Forex &amp; trading VPS</strong><span>Always-on Windows servers</span></a>
+                <a href="https://my.digitalberg.com/store/game-servers"><strong>Gaming communities</strong><span>Game servers and Game VPS</span></a>
+              </div>
+              <div class="mega__col">
+                <p class="mega__title">Infrastructure</p>
+                <a href="https://digitalberg.com/data-center/"><strong>Data Centres</strong><span>Where your servers live</span></a>
+                <a href="https://digitalberg.com/green-hosting/"><strong>Green Hosting</strong><span>Efficient infrastructure</span></a>
+                <a href="https://digitalberg.com/add-ons-management/"><strong>Add-ons &amp; Management</strong><span>Managed services</span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item has-mega">
+          <button class="nav__link" type="button" aria-expanded="false">Developers <svg width="12" height="12"><use href="#i-chev"/></svg></button>
+          <div class="mega mega--sm">
+            <div class="mega__grid mega__grid--2">
+              <div class="mega__col">
+                <p class="mega__title">Resources</p>
+                <a href="https://digitalberg.com/knowledge-base/"><strong>Knowledge Base</strong><span>Guides and troubleshooting</span></a>
+                <a href="https://digitalberg.com/blogs/"><strong>Blog</strong><span>Engineering and hosting articles</span></a>
+                <a href="https://my.digitalberg.com/serverstatus.php"><strong>Network Status</strong><span>Live service status</span></a>
+              </div>
+              <div class="mega__col">
+                <p class="mega__title">Tools</p>
+                <a href="index.html#developers"><strong>Free Developer Tools</strong><span>DNS, SSL, IP and calculators</span></a>
+                <a href="index.html#developers"><strong>Looking Glass</strong><span>Ping, MTR and traceroute</span></a>
+                <a href="https://digitalberg.com/digitalberg-hardware-information/"><strong>Hardware Information</strong><span>What runs your workloads</span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item"><a class="nav__link" href="https://digitalberg.com/about/">Company</a></li>
+        <li class="nav__item"><a class="nav__link" href="index.html#pricing">Pricing</a></li>
+      </ul>
+      <div class="nav__mobile">
+        <a href="https://my.digitalberg.com/clientarea.php" class="btn btn--line"><span>Log in</span></a>
+        <a href="index.html#pricing" class="btn btn--dark"><span>Deploy a server</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+      </div>
+    </nav>
+
+    <div class="header__actions">
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch to dark mode">
+        <svg class="i-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+      <a href="https://my.digitalberg.com/clientarea.php" class="header__login hide-sm">Log in</a>
+      <div class="cdrop has-mega">
+        <button class="nav__link cdrop__btn" type="button" aria-expanded="false"><span class="live" aria-hidden="true"></span><span class="cdrop__txt">Support online</span> <svg width="12" height="12"><use href="#i-chev"/></svg></button>
+        <div class="mega mega--contact">
+          <div class="cmenu">
+            <p class="cmenu__status"><span class="live" aria-hidden="true"></span>Engineers online now · 24/7/365</p>
+            <div class="cmenu__grid">
+              <a href="https://my.digitalberg.com/submitticket.php"><strong>Open a ticket</strong><span>Replies around the clock</span></a>
+              <a href="https://wa.me/+15056524331" target="_blank" rel="noopener"><strong>WhatsApp</strong><span>Chat with support</span></a>
+              <a href="https://digitalberg.com/contact_digitalberg/"><strong>Contact sales</strong><span>Quotes and enterprise</span></a>
+            </div>
+            <p class="mega__title">Help yourself</p>
+            <div class="cmenu__links">
+              <a href="https://digitalberg.com/knowledge-base/">Knowledge base</a>
+              <a href="https://digitalberg.com/blogs/">Blog</a>
+              <a href="https://my.digitalberg.com/serverstatus.php">Network status</a>
+              <a href="https://digitalberg.com/faq/">FAQ</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="index.html#pricing" class="btn btn--sm btn--dark hide-md"><span>Deploy a server</span><span class="btn__arr"><svg width="12" height="12"><use href="#i-arrow"/></svg></span></a>
+      <button class="burger" type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page-ci">
+
+<section class="hero hero--page s-dark">
+  <div class="wrap hero__frame ci-hero">
+    <div>
+      <p class="mono-label">./build/custom-infrastructure</p>
+      <h1 class="h-display">Custom infrastructure</h1>
+      <p class="hc__lead">Tailored bare metal, private cloud and networking for demanding workloads. Designed with you, run by us.</p>
+      <div class="btn-row">
+        <a href="https://digitalberg.com/contact_digitalberg/" class="btn btn--accent"><span>Talk to an architect</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+        <a href="https://wa.me/+15056524331" class="btn btn--line" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
+      </div>
+    </div>
+    <div class="ci-art" aria-hidden="true">
+      <div class="ui ui--chip ui--cpu"><span class="ic ic--cpu">AMD<br>EPYC</span><div><b>AMD EPYC</b><small>Up to 128 cores per node</small></div></div>
+      <svg class="bp" viewBox="0 0 420 170"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="150" y="10" width="250" height="150"/><path d="M150 50h250M150 90h250M150 130h250M290 10v150"/><rect x="300" y="20" width="40" height="20"/><rect x="350" y="20" width="40" height="20"/><rect x="300" y="60" width="90" height="20"/><rect x="300" y="100" width="40" height="20"/><rect x="350" y="100" width="40" height="20"/><rect x="300" y="138" width="90" height="14"/></g><g class="bp__fan"><circle cx="220" cy="108" r="34"/><circle cx="220" cy="108" r="22"/><circle cx="220" cy="108" r="6"/></g></svg>
+    </div>
+  </div>
+</section>
+
+<section class="sec s-light">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="mono-label">./what-we-build</p>
+      <h2 class="h-display">Built around your workload</h2>
+    </div>
+    <div class="bento bento--flat">
+      <div class="bgroup" data-tone="compute">
+        <div class="box box--7"><h3>Bare-metal clusters</h3><p>Racks of identical nodes, from Ryzen to dual EPYC and Xeon Gold.</p></div>
+        <div class="box box--5"><h3>Private cloud</h3><p>Your own OpenStack, on hardware only you use.</p></div>
+      </div>
+      <div class="bgroup" data-tone="network">
+        <div class="box box--5"><h3>Private networking</h3><p>10 Gbps ports, private VLANs and dedicated IP ranges.</p></div>
+        <div class="box box--7"><h3>High availability</h3><p>Redundant nodes, storage and power for services that cannot stop.</p></div>
+      </div>
+      <div class="bgroup" data-tone="storage">
+        <div class="box box--7"><h3>Storage at scale</h3><p>NVMe, SSD and large HDD arrays in the RAID level you choose.</p></div>
+        <div class="box box--5"><h3>Managed for you</h3><p>Monitoring, patching and backups by our engineers, 24/7.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec s-alt">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="mono-label">./how-it-works</p>
+      <h2 class="h-display">From brief to running servers</h2>
+    </div>
+    <ol class="steps">
+      <li><span>01</span><h3>Tell us</h3><p>Your workload, traffic and budget.</p></li>
+      <li><span>02</span><h3>We design</h3><p>Hardware, network and a fixed monthly quote.</p></li>
+      <li><span>03</span><h3>We deploy</h3><p>Racked, tested and handed over with root.</p></li>
+      <li><span>04</span><h3>We stay</h3><p>24/7 support and monitoring.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec s-light cta">
+  <div class="wrap">
+    <span class="xh" style="left:0;top:0"></span><span class="xh" style="right:0;top:0"></span>
+    <h2 class="h-display cta__title">Let's design it together</h2>
+    <p class="sec__lead">Tell us what you need. We come back with a plan and a quote.</p>
+    <div class="btn-row">
+      <a href="https://digitalberg.com/contact_digitalberg/" class="btn btn--dark"><span>Contact sales</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+      <a href="https://my.digitalberg.com/submitticket.php" class="btn btn--line"><span>Open a ticket</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="index.html" class="logo" aria-label="DigitalBerg home">
+          <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" class="logo__bg"/><g fill="none" class="logo__fg" stroke-width="5"><circle cx="19" cy="38" r="8"/><circle cx="45" cy="38" r="8"/></g><rect x="24.5" y="15" width="5" height="31" rx="1.2" class="logo__fill"/><rect x="34.5" y="15" width="5" height="31" rx="1.2" class="logo__fill"/><circle cx="51" cy="15.5" r="3.6" class="logo__led"/></svg>
+          <span class="logo__word">Digital<b>Berg</b></span>
+        </a>
+        <p>Cloud, bare metal and hosting.<br>Since 2001.</p>
+        <a class="status-pill" href="https://my.digitalberg.com/serverstatus.php"><span class="live" aria-hidden="true"></span>All systems operational</a>
+        <form class="newsletter" onsubmit="return false;">
+          <label for="nl-email">News and offers, once a month</label>
+          <div class="newsletter__row">
+            <input id="nl-email" type="email" placeholder="you@company.com" autocomplete="email" required>
+            <button type="submit" aria-label="Subscribe"><svg width="14" height="14"><use href="#i-arrow"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <nav class="footer__cols" aria-label="Footer">
+        <div>
+          <h4>Compute</h4>
+          <ul>
+            <li><a href="https://my.digitalberg.com/store/dedicated-servers">Dedicated servers</a></li>
+            <li><a href="https://my.digitalberg.com/store/instant-dedicated-servers-usa">Instant USA servers</a></li>
+            <li><a href="https://my.digitalberg.com/store/ai-ready-vps">AI-ready VPS</a></li>
+            <li><a href="https://my.digitalberg.com/store/ssd-vps">SSD VPS</a></li>
+            <li><a href="https://my.digitalberg.com/store/windows-vps-hosting">Windows VPS</a></li>
+            <li><a href="https://my.digitalberg.com/store/macos-vps">macOS VPS</a></li>
+            <li><a href="https://my.digitalberg.com/store/openstack-vps">OpenStack VPS</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Hosting</h4>
+          <ul>
+            <li><a href="https://my.digitalberg.com/store/ssd-hosting">Web hosting</a></li>
+            <li><a href="https://my.digitalberg.com/store/codeguard">Website backup</a></li>
+            <li><a href="https://my.digitalberg.com/store/game-servers">Game servers</a></li>
+            <li><a href="https://my.digitalberg.com/store/vpn">VPN</a></li>
+            <li><a href="custom-infrastructure.html">Custom infrastructure</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://digitalberg.com/knowledge-base/">Knowledge base</a></li>
+            <li><a href="https://digitalberg.com/blogs/">Blog</a></li>
+            <li><a href="https://my.digitalberg.com/serverstatus.php">Network status</a></li>
+            <li><a href="https://digitalberg.com/digitalberg-hardware-information/">Hardware</a></li>
+            <li><a href="https://digitalberg.com/faq/">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="https://digitalberg.com/about/">About</a></li>
+            <li><a href="https://digitalberg.com/data-center/">Data centres</a></li>
+            <li><a href="https://digitalberg.com/green-hosting/">Green hosting</a></li>
+            <li><a href="https://digitalberg.com/partners/">Partners</a></li>
+            <li><a href="https://my.digitalberg.com/affiliates.php">Affiliates</a></li>
+            <li><a href="https://digitalberg.com/contact_digitalberg/">Contact</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© <span id="year">2026</span> DigitalBerg</span>
+      <span class="footer__legal">
+        <a href="https://digitalberg.com/terms-of-service/">Terms</a>
+        <a href="https://digitalberg.com/privacy-policy/">Privacy</a>
+        <a href="https://digitalberg.com/acceptable-use-policy/">Acceptable use</a>
+      </span>
+      <span class="socials">
+        <a href="https://twitter.com/DigitalBergCS" aria-label="DigitalBerg on X" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-x"/></svg></a>
+        <a href="https://www.linkedin.com/company/digitalberg" aria-label="DigitalBerg on LinkedIn" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-in"/></svg></a>
+        <a href="https://www.facebook.com/digitalberg" aria-label="DigitalBerg on Facebook" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-fb"/></svg></a>
+        <a href="https://www.instagram.com/digitalbergcs/" aria-label="DigitalBerg on Instagram" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-ig"/></svg></a>
+        <a href="https://wa.me/+15056524331" aria-label="DigitalBerg on WhatsApp" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-wa"/></svg></a>
+      </span>
+    </div>
+    <p class="brandmark" aria-hidden="true">DIGITALBERG</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

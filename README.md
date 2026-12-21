@@ -1,90 +1,76 @@
 # DigitalBerg homepage – developer handover
 
-A static homepage built with plain **HTML, CSS and JavaScript**. It has no framework, no build step and no dependencies to install. Open `index.html` in a browser to see it.
+Static site in plain **HTML, CSS and JavaScript**. No framework, no dependencies. Open `index.html` in a browser.
 
-Live preview: https://web-six-steel-on0t9dq5zy.vercel.app
+This version is a redesign based on the client's feedback (screen recording of 11 Dec and voice note of 14 Dec 2026):
+less copy, a stronger brand, Latitude.sh-style product boxes and server rack, a Command Code-style hero and pricing block, and three switchable hero designs.
 
 ---
 
 ## Files
 
 ```
-index.html          The whole page: all sections, plus an inline SVG icon sprite at the top of <body>
-css/styles.css      All styles; light and dark theme; responsive rules
-js/main.js          All behaviour, plus the pricing data (PLAN_FAMILIES)
-assets/logo.png         Grey logo (light backgrounds)
-assets/logo-white.png   White logo (dark backgrounds)
-assets/games/       Game card images go here (see "Game images")
-vercel.json         Preview hosting only. Not needed for WordPress.
+index.html                   Homepage (generated, see "Editing")
+custom-infrastructure.html   Custom infrastructure page (generated)
+css/styles.css               All styles: light/dark theme, sections, responsive rules
+js/main.js                   All behaviour, plus the pricing data (PLAN_FAMILIES)
+favicon.svg                  "db" mark
+assets/logo-mark.svg         "db" mark on its own
+assets/games/*.svg           Game card artwork (placeholders)
+src/                         Page sources: shared head, icon sprite, header, footer, page bodies
+tools/build.py               Assembles src/ into the .html files
+tools/rack.py                Generates the isometric server rack in the "Why" section
+vercel.json                  Preview hosting only
 ```
 
----
+## Editing
 
-## Page sections, in order
+Edit files in `src/`, then run:
 
-Each section is a `<section>` with an HTML comment banner, for example `<!-- ============ PRICING ============ -->`. Each section maps to one template part or block.
+```bash
+python3 tools/build.py
+```
 
-1. **Promo bar.** Dismissible. The closed state is stored in `sessionStorage` under the key `db-promo-closed`.
-2. **Header.** Mega menus (Products, Solutions, Developers), a theme toggle, and a burger menu below 1024px.
-3. **Hero.** Headline and buttons. The animated "stage" cards are decorative.
-4. **01 Workloads.** Tabs. The visual tile on the right changes with the active tab.
-5. **Apps band.** Two rows of icon tiles scrolling in opposite directions. JavaScript duplicates the rows to make the loop seamless.
-6. **02 Products.** Sticky category menu on the left; product cards on the right.
-7. **03 Pricing.** JavaScript draws the plan cards from `PLAN_FAMILIES` in `js/main.js`.
-8. **04 Why DigitalBerg.** Accordion and an animated SVG server rack.
-9. **05 Game servers.** Cover-style cards.
-10. **06 Trust.** Carousel with the HostAdvice awards and company figures.
-11. **07 Global reach.** Canvas globe drawn by JavaScript, and an office tab card.
-12. **08 Developers.** Code examples in tabs, plus a "coming soon" list of tools.
-13. **09 FAQ.** Uses native `<details>` elements.
-14. **Final call to action.**
-15. **Footer.** Link columns, newsletter field and the "DIGITALBERG" watermark.
+`src/_header.html` and `src/_footer.html` map straight to `header.php` / `footer.php` in WordPress. Each `<section>` in `src/index.body.html` maps to one template part.
 
 ---
 
-## Suggested WordPress approach
+## Homepage sections
 
-- **Theme.** Build a custom theme, either classic or block. A page builder would struggle to reproduce this layout.
-  - `header.php` / `footer.php`: header and footer.
-  - `front-page.php`: the sections, ideally one `template-parts/section-*.php` per section.
-- **Assets.** Enqueue `css/styles.css` and `js/main.js` with `wp_enqueue_style` / `wp_enqueue_script`, and load the script in the footer.
-- **Menus.** Replace the hard-coded mega menu and footer columns with `wp_nav_menu()` and a custom walker. Keep the class names so the CSS still works.
-- **Theme toggle.** Keep the small inline script in `<head>`. It applies the saved theme before the page paints, which avoids a flash. Output it from `wp_head`.
-- **Pricing data.** `PLAN_FAMILIES` in `js/main.js` is hard-coded. Options:
-  - Pass it from PHP with `wp_localize_script` or `wp_add_inline_script`, reading from ACF or options fields.
-  - Better: generate it from WHMCS (`my.digitalberg.com`) so prices stay in sync.
-  - Each plan's order link is built as `https://my.digitalberg.com/store/<category>/<slug>`.
-- **Editable content.** Hero text, workload tabs, product cards, game cards, FAQ and trust figures suit ACF fields or block patterns.
-- **Newsletter.** The form is a placeholder and doesn't submit anywhere. Connect it to the client's mailing tool.
-
----
+1. **Header.** Mega menus, theme toggle, *Support online* dropdown (blinking green light; ticket, WhatsApp, sales, knowledge base, blog, status, FAQ), *Deploy a server* button (replaces "Get started").
+2. **Hero – three designs**, switchable:
+   - **A** (default): dark, animated light blocks with blinking server lights, announcement line, SSH command, figures, HostAdvice line.
+   - **B**: light, big headline, six product shortcuts.
+   - **C**: dark, live "deploy console" that cycles through real plans.
+   - Visitors see `HERO_DEFAULT` (in `src/_head.html`). Preview any design with `?hero=a`, `?hero=b` or `?hero=c`.
+   - The small **Hero A B C** pill bottom-left is a preview helper for the client. Delete the `.hero-switch` block before launch.
+   - In WordPress, make the hero a theme option or a block pattern so it can be swapped from the admin.
+3. **One home for your infrastructure.** Bento grid, grouped Compute / Storage / Network / Build, with a sticky category menu. Rows alternate wide and narrow boxes. Each box links to its store page.
+4. **Pricing.** Pick a family on the left, the middle column features one plan, the right column lists the family. Data comes from `PLAN_FAMILIES` in `js/main.js`. The isometric server in the middle column is a placeholder for a future brand mascot.
+5. **Why DigitalBerg.** Accordion and the animated isometric rack (slow fan, blinking lights).
+6. **Trusted since 2001.** Story carousel (quote card + big figure) and four resource cards.
+7. **Game servers.**
+8. **Global reach.** Canvas globe with offices, customer cities and live traffic arcs.
+9. **Developers.** Code examples in tabs.
+10. **FAQ.** Native `<details>`. The client may remove it later.
+11. **Final call to action, footer.**
 
 ## Things to keep
 
-- **Colour system.** Each section sets its colours with a class: `s-light`, `s-alt`, `s-dark`, `s-navy` or `s-foot`. The CSS custom properties are defined at the top of `styles.css`.
-- **Dark mode.**
-  - Controlled by `data-theme="dark"` on `<html>`.
-  - Saved in `localStorage` under the key `db-theme`.
-- **Breakpoints.** 1180px, 1024px and 680px.
-- **Accessibility.**
-  - Tabs use `role="tab"` with arrow-key support.
-  - Carousel slides that aren't showing are `inert`.
-  - A skip link jumps to the content.
-- **Reduced motion.** All animations stop when the visitor has reduced motion turned on (`prefers-reduced-motion`).
-- **Fonts (Google Fonts).** Archivo 700/800, Space Grotesk 400/500/600 and JetBrains Mono 400/500. Self-host them if GDPR is a concern.
-
----
+- **Colours.** Tokens at the top of `css/styles.css`. Brand cyan `--acc`; each product group has a tint (`--t-compute`, `--t-storage`, `--t-network`, `--t-build`).
+- **Dark mode.** `data-theme="dark"` on `<html>`, saved in `localStorage` (`db-theme`). Dark sections use `.s-dark`.
+- **Fonts.** Archivo (condensed, headings), Inter (body), JetBrains Mono (labels). Self-host for GDPR if needed.
+- **Accessibility.** Keyboard tabs, `inert` carousel slides, skip link, `prefers-reduced-motion` stops all animation.
 
 ## Before going live
 
-1. **Remove the noindex tag.** Delete `<meta name="robots" content="noindex, nofollow">` from `<head>`. It is there only for the preview.
-2. **Game images.** Put licensed artwork in `assets/games/` with these names:
-   - `minecraft.jpg`, `rust.jpg`, `ark.jpg`, `7days.jpg`
-   - `conan.jpg`, `garrysmod.jpg`, `unturned.jpg`, `cod4.jpg`
-   - Until those files exist, the cards fall back to free Unsplash photos, set in each card's `data-fallback` attribute.
-   - Self-host whichever images are finally used.
-3. **HostAdvice badges** load from hostadvice.com. Confirm the client is entitled to show them.
-4. **Content checks.**
-   - Prices are in GBP, taken from my.digitalberg.com.
-   - Re-check them against the store at launch.
-   - The figures (409K+ clients, 99+ countries, 1.6M+ sites, since 2001) and the OpenStack Gold Member claim come from digitalberg.com. The client should confirm they are current.
+1. Remove `<meta name="robots" content="noindex, nofollow">` (in `src/_head.html`) and the `X-Robots-Tag` header in `vercel.json`.
+2. Remove the hero preview pill.
+3. Replace the game art in `assets/games/` with licensed images.
+4. **Waiting on the client:**
+   - Customer reviews / case studies for the stories carousel and the hero quote line (the client offered two).
+   - Confirm figures: 409K+ clients, 99+ countries, 1.6M+ sites, since 2001, OpenStack Gold Member.
+   - Confirm use of the HostAdvice award badges.
+   - Re-check prices against my.digitalberg.com.
+   - Final logo: the "db" mark is a proposal.
+5. The newsletter form does not submit anywhere yet.

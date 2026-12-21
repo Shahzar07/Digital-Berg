@@ -96,11 +96,13 @@ const gbp = n => '£' + n.toFixed(2);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Theme ---------- */
 (function theme() {
   const root = document.documentElement;
   const btn = $('#themeToggle');
+  if (!btn) return;
   const sync = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   sync();
   btn.addEventListener('click', () => {
@@ -110,21 +112,25 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   });
 })();
 
-/* ---------- Promo banner ---------- */
-(function promo() {
-  const el = $('#promo');
-  try { if (sessionStorage.getItem('db-promo-closed')) el.hidden = true; } catch (e) {}
-  $('.promo__close', el).addEventListener('click', () => {
-    el.hidden = true;
-    try { sessionStorage.setItem('db-promo-closed', '1'); } catch (e) {}
-  });
+/* ---------- Hero design switcher (preview helper) ---------- */
+(function heroSwitch() {
+  const root = document.documentElement;
+  const btns = $$('[data-hero-set]');
+  const sync = () => btns.forEach(b => b.classList.toggle('is-on', b.dataset.heroSet === root.dataset.hero));
+  btns.forEach(b => b.addEventListener('click', () => {
+    root.dataset.hero = b.dataset.heroSet;
+    const u = new URL(location.href); u.searchParams.set('hero', b.dataset.heroSet); history.replaceState(null, '', u);
+    sync(); syncHeader(); window.scrollTo({ top: 0 });
+  }));
+  sync();
 })();
 
 /* ---------- Header: transparent over the hero, solid once scrolled ---------- */
 const header = $('#header');
 const navEl = $('#nav');
 function syncHeader() {
-  header.classList.toggle('is-solid', window.scrollY > 40 || navEl.classList.contains('is-open'));
+  if (!header) return;
+  header.classList.toggle('is-solid', window.scrollY > 24 || (navEl && navEl.classList.contains('is-open')));
 }
 window.addEventListener('scroll', syncHeader, { passive: true });
 syncHeader();
@@ -135,19 +141,18 @@ syncHeader();
   const desktop = () => window.matchMedia('(min-width: 1025px)').matches;
   const set = (item, on) => { item.classList.toggle('is-open', on); $('.nav__link', item).setAttribute('aria-expanded', String(on)); };
   const closeAll = except => items.forEach(i => i !== except && set(i, false));
-
   items.forEach(item => {
     let t;
     item.addEventListener('mouseenter', () => { if (!desktop()) return; clearTimeout(t); closeAll(item); set(item, true); });
-    item.addEventListener('mouseleave', () => { if (!desktop()) return; t = setTimeout(() => set(item, false), 120); });
+    item.addEventListener('mouseleave', () => { if (!desktop()) return; t = setTimeout(() => set(item, false), 140); });
     $('.nav__link', item).addEventListener('click', () => { const on = !item.classList.contains('is-open'); closeAll(item); set(item, on); });
   });
   document.addEventListener('click', e => { if (!e.target.closest('.has-mega')) closeAll(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
   const burger = $('#burger');
+  if (!burger || !navEl) return;
   const toggle = on => {
-    navEl.style.top = header.getBoundingClientRect().bottom + 'px';
     navEl.classList.toggle('is-open', on);
     burger.setAttribute('aria-expanded', String(on));
     burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
@@ -158,8 +163,8 @@ syncHeader();
   $$('a', navEl).forEach(a => a.addEventListener('click', () => toggle(false)));
 })();
 
-/* ---------- Accessible tabs (workloads, offices, code) ---------- */
-$$('[data-tabs], [data-wl]').forEach(box => {
+/* ---------- Accessible tabs (offices, code) ---------- */
+$$('[data-tabs]').forEach(box => {
   const tabs = $$('[role="tab"]', box);
   const activate = (tab, focus) => {
     tabs.forEach(t => {
@@ -171,9 +176,6 @@ $$('[data-tabs], [data-wl]').forEach(box => {
       if (p) p.hidden = !on;
     });
     if (focus) tab.focus();
-    // Workloads: swap the matching visual tile.
-    const arts = $$('[data-art]', box);
-    if (arts.length) arts.forEach((a, k) => a.classList.toggle('is-on', k === tabs.indexOf(tab)));
   };
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => activate(tab));
@@ -182,11 +184,9 @@ $$('[data-tabs], [data-wl]').forEach(box => {
       if (step) { e.preventDefault(); activate(tabs[(i + step + tabs.length) % tabs.length], true); }
     });
   });
-  // Workloads also switch on hover, like the reference list (no auto-rotation).
-  if (box.hasAttribute('data-wl')) tabs.forEach(t => t.addEventListener('mouseenter', () => activate(t)));
 });
 
-/* ---------- Product category sidebar follows scroll ---------- */
+/* ---------- Product category menu follows scroll ---------- */
 (function productNav() {
   const links = $$('.prod__nav a');
   if (!links.length || !('IntersectionObserver' in window)) return;
@@ -194,34 +194,33 @@ $$('[data-tabs], [data-wl]').forEach(box => {
     entries.forEach(en => {
       if (en.isIntersecting) links.forEach(l => l.classList.toggle('is-on', l.dataset.cat === en.target.id));
     });
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  $$('.pgroup').forEach(g => io.observe(g));
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  $$('.bgroup[id]').forEach(g => io.observe(g));
 })();
 
 /* ---------- Feature accordion (one open) ---------- */
 $$('[data-accordion]').forEach(acc => {
   const items = $$('.feat__item', acc);
+  const open = item => items.forEach(i => {
+    const on = i === item;
+    i.classList.toggle('is-on', on);
+    $('.feat__btn', i).setAttribute('aria-expanded', String(on));
+    $('.feat__body', i).hidden = !on;
+  });
   items.forEach(item => {
-    $('.feat__btn', item).addEventListener('click', () => {
-      items.forEach(i => {
-        const on = i === item;
-        i.classList.toggle('is-on', on);
-        $('.feat__btn', i).setAttribute('aria-expanded', String(on));
-        $('.feat__body', i).hidden = !on;
-      });
-    });
+    $('.feat__btn', item).addEventListener('click', () => open(item));
+    $('.feat__btn', item).addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) open(item); });
   });
 });
 
-/* ---------- Trust carousel ---------- */
+/* ---------- Stories carousel ---------- */
 $$('[data-carousel]').forEach(car => {
   const slides = $$('.slide', car);
   const [prev, next] = $$('.car__btn', car);
   let i = 0;
   const go = n => {
     i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach(s => { s.style.transform = 'translateX(' + (-100 * i) + '%)'; });
-    slides.forEach((s, k) => { s.inert = k !== i; });
+    slides.forEach((s, k) => { s.style.transform = 'translateX(' + (-100 * i) + '%)'; s.inert = k !== i; });
     prev.disabled = i === 0;
     next.disabled = i === slides.length - 1;
   };
@@ -246,144 +245,157 @@ $$('[data-carousel]').forEach(car => {
   });
 })();
 
-/* ---------- Pricing table ---------- */
+/* ---------- Hero A: copy the SSH command ---------- */
+$$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
+  b.classList.add('is-copied');
+  setTimeout(() => b.classList.remove('is-copied'), 1500);
+}));
+
+/* ---------- Hero A: grid of light blocks, some with a blinking server light ---------- */
+(function blocks() {
+  const box = $('[data-blocks]');
+  if (!box) return;
+  const COLS = 6, ROWS = 8;
+  // Each row: [startCol, spanCols, reversed?]. Hand-placed so the pattern reads as a rack, not noise.
+  const LAYOUT = [[3, 1], [4, 2], [1, 1, 1], [3, 3], [2, 1], [4, 1], [0, 2, 1], [3, 2], [5, 1], [2, 2], [4, 2, 1], [1, 1], [3, 1], [4, 2]];
+  const rows = [[0, 1], [2], [3, 4], [5], [6, 7], [8, 9], [10], [11, 12, 13]];
+  let html = '';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) html += '<div class="cell"></div>';
+  box.innerHTML = html;
+  const cells = $$('.cell', box);
+  rows.forEach((ids, r) => ids.forEach(id => {
+    const [c, span, rev] = LAYOUT[id];
+    const cell = cells[r * COLS + c];
+    const b = document.createElement('span');
+    b.className = 'blk' + (rev ? ' blk--rev' : '');
+    b.style.width = 'calc(' + span * 100 + '% + ' + (span - 1) + 'px)';
+    b.style.setProperty('--d', (6 + (id % 4) * 1.7).toFixed(1) + 's');
+    b.style.setProperty('--delay', (-(id * 1.37) % 7).toFixed(2) + 's');
+    if (id % 3 === 0) { const led = document.createElement('i'); led.style.setProperty('--ld', (id * .23).toFixed(2) + 's'); b.appendChild(led); }
+    cell.appendChild(b);
+  }));
+})();
+
+/* ---------- Hero C: deploy console cycles through real plans ---------- */
+(function consoleCard() {
+  const box = $('[data-console]');
+  if (!box || REDUCED) return;
+  const pick = [['AI-Ready VPS', 12], ['Instant USA', 7], ['Windows VPS', 1], ['macOS VPS', 1], ['SSD VPS', 3]];
+  const OS = ['Ubuntu 24.04', 'Debian 12', 'Windows Server 2022', 'macOS', 'AlmaLinux 9'];
+  const plans = pick.map(([l, i]) => { const f = PLAN_FAMILIES.find(x => x.label === l); return f && f.plans[i]; }).filter(Boolean);
+  const el = k => $('[data-c-' + k + ']', box);
+  let i = 0;
+  const show = () => {
+    const p = plans[i];
+    el('plan').textContent = p[0];
+    el('spec').textContent = String(p[2]).replace(/^(\d+)$/, '$1 vCores') + ' · ' + p[3] + ' · ' + p[4].split(' / ')[0];
+    el('os').textContent = OS[i % OS.length];
+    el('price').textContent = gbp(p[6]) + '/mo';
+    el('state').textContent = 'Provisioning'; el('state').classList.remove('is-ok');
+    setTimeout(() => { el('state').textContent = 'Running'; el('state').classList.add('is-ok'); }, 4200);
+    i = (i + 1) % plans.length;
+  };
+  show(); setInterval(show, 6000);
+})();
+
+/* ---------- Virtual machines box: OS tabs cycle ---------- */
+(function osTerm() {
+  const box = $('[data-osterm]');
+  if (!box || REDUCED) return;
+  const tabs = $$('.os em', box);
+  const name = $('[data-vm-name]', box), spec = $('[data-vm-spec]', box);
+  const OS = [['Platinum Berg', '6 vCores · 32 GB · 500 GB SSD'], ['Winberg x8', '4 vCPU · 8 GB · 60 GB NVMe'], ['Mac VPS X16', '4 cores · 16 GB · 100 GB NVMe']];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % OS.length;
+    tabs.forEach((t, k) => t.classList.toggle('is-on', k === i));
+    [name.textContent, spec.textContent] = OS[i];
+  }, 3000);
+})();
+
+/* ---------- Pricing: families, featured plan, plan list ---------- */
 (function pricing() {
-  const tabsEl = $('#pricingTabs');
-  const grid = $('#pricingGrid');
-  const note = $('#pricingNote');
-  const more = $('#pricingMore');
-  const check = '<svg width="12" height="12"><use href="#i-check"/></svg>';
-  const coreNum = c => parseInt(String(c).replace(/^\D+/, ''), 10) || 0;
-  let current = null, expanded = false;
+  const tabsEl = $('#pricingTabs'), feat = $('#pricingFeat'), list = $('#pricingList'), note = $('#pricingNote');
+  if (!tabsEl) return;
+  const ICON = { 'AI-Ready VPS': 'a-ai', 'SSD VPS': 'a-cloud', 'Windows VPS': 'a-win', 'macOS VPS': 'a-apple', 'Dedicated': 'a-srv', 'Instant USA': 'a-term' };
+  const MAX_ROWS = 7;
+  // The featured column shows the middle plan of the family: good value, not the cheapest.
+  const featuredIndex = fam => Math.floor((fam.plans.length - 1) / 2);
+  const mascot = '<div class="mascot" aria-hidden="true"><svg viewBox="0 0 160 160">' +
+    '<g fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">' +
+    [0, 1, 2].map(k => { const y = 54 + k * 26; return '<path d="M30 ' + y + ' L80 ' + (y - 24) + ' L130 ' + y + ' L80 ' + (y + 24) + ' Z" fill="#0A2B5C"/><path d="M30 ' + y + ' V' + (y + 18) + ' L80 ' + (y + 42) + ' V' + (y + 24) + 'M130 ' + y + ' V' + (y + 18) + ' L80 ' + (y + 42) + '" fill="#0B3A75"/>'; }).reverse().join('') +
+    '</g>' +
+    [0, 1, 2].map(k => { const y = 54 + k * 26; return [0, 1, 2, 3].map(j => { const x = 38 + j * 9, yy = y + 7 + (x - 30) * .48; return '<path class="m-led" d="M' + x + ' ' + yy.toFixed(1) + 'l5 2.4v3l-5-2.4z" fill="' + (j === 3 ? '#7CF0C8' : '#22D3EE') + '"/>'; }).join(''); }).join('') +
+    '<circle cx="80" cy="30" r="5" fill="#22D3EE"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></circle>' +
+    '</svg></div>';
+  let fam = PLAN_FAMILIES[0];
 
-  // Collapsed view: three plans side by side (entry, middle, top), middle one recommended.
-  const pickThree = plans => {
-    const n = plans.length;
-    if (n <= 3) return plans.map((p, i) => ({ p, rec: n === 3 && i === 1 }));
-    return [0, Math.floor(n / 2), n - 1].map((k, i) => ({ p: plans[k], rec: i === 1 }));
+  const showPlan = (p, f) => {
+    const [name, cpu, cores, ram, disk, bw, price, slug, , setup] = p;
+    feat.innerHTML = mascot +
+      '<p class="ph__fam">' + esc(f.label) + '</p>' +
+      '<p class="ph__name">' + esc(name) + '</p>' +
+      '<p class="ph__price">' + gbp(price) + '<small>/mo</small></p>' +
+      '<div class="ph__specs"><span>' + esc(cpu) + ' · ' + esc(cores) + ' ' + esc(f.cols[2]) + '</span><span>' + esc(ram) + ' RAM · ' + esc(disk) + '</span>' +
+      (setup ? '<span>+ ' + gbp(setup) + ' one-off setup</span>' : '') + '</div>' +
+      '<a class="btn btn--sm" href="' + STORE + f.category + '/' + slug + '"><span>Order now</span><span class="btn__arr"><svg width="12" height="12"><use href="#i-arrow"/></svg></span></a>';
+    $$('.prow', list).forEach(r => r.classList.toggle('is-on', r.dataset.slug === slug));
   };
 
-  const render = fam => {
-    current = fam;
-    const max = Math.max(...fam.plans.map(p => coreNum(p[2]))) || 1;
-    const list = expanded ? fam.plans.map(p => ({ p, rec: false })) : pickThree(fam.plans);
-    grid.classList.toggle('pcards--three', !expanded);
-    grid.innerHTML = list.map(({ p, rec }, i) => {
-      let [name, cpu, cores, ram, disk, bw, price, slug, badge, setup] = p;
-      if (!expanded) badge = rec ? 'Recommended' : '';
-      const pct = Math.max(8, Math.round(coreNum(cores) / max * 100));
-      return '<article class="pcard' + (badge ? ' pcard--pop' : '') + '" style="--i:' + i + '">' +
-        '<div class="pcard__head"><div><h3 class="pcard__name">' + esc(name) + '</h3><p class="pcard__cpu">' + esc(cpu) + '</p></div>' +
-        (badge ? '<span class="badge">' + esc(badge) + '</span>' : '') + '</div>' +
-        '<p class="pcard__price"><b>' + gbp(price) + '</b><small>/mo</small></p>' +
-        '<p class="pcard__setup">' + (setup ? '+ ' + gbp(setup) + ' one-off setup' : '') + '</p>' +
-        '<div class="pcard__power"><span><em style="font-style:normal">' + esc(fam.cols[2]) + '</em><em style="font-style:normal">' + esc(cores) + '</em></span><div><i style="width:' + pct + '%"></i></div></div>' +
-        '<ul class="pcard__specs">' +
-          '<li>' + check + '<span>' + esc(ram) + ' RAM</span></li>' +
-          '<li>' + check + '<span>' + esc(disk) + '</span></li>' +
-          (bw && bw !== '—' ? '<li>' + check + '<span>' + esc(bw) + '</span></li>' : '') +
-        '</ul>' +
-        '<a class="btn btn--sm ' + (rec ? 'btn--accent' : 'btn--line') + '" href="' + STORE + fam.category + '/' + slug + '" aria-label="Order ' + esc(name) + '"><span>Order now</span><span class="btn__arr"><svg width="12" height="12"><use href="#i-arrow"/></svg></span></a>' +
-        '</article>';
-    }).join('');
-    note.innerHTML = fam.note;
-    more.hidden = fam.plans.length <= 3;
-    $('span', more).textContent = expanded ? 'Show fewer plans' : 'Show all ' + fam.plans.length + ' plans';
+  const render = f => {
+    fam = f;
+    const shown = f.plans.slice(0, MAX_ROWS);
+    list.innerHTML = shown.map(p => '<li><button type="button" class="prow" data-slug="' + esc(p[7]) + '"><b>' + esc(p[0]) + '</b><span>' + gbp(p[6]) + '/mo</span></button></li>').join('') +
+      (f.plans.length > MAX_ROWS ? '<li class="price__more">+ ' + (f.plans.length - MAX_ROWS) + ' more · <a href="' + STORE + f.category + '">see all</a></li>' : '');
+    $$('.prow', list).forEach((r, k) => {
+      r.addEventListener('click', () => showPlan(shown[k], f));
+      r.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showPlan(shown[k], f); });
+    });
+    note.innerHTML = f.note;
+    showPlan(f.plans[Math.min(featuredIndex(f), shown.length - 1)], f);
   };
-  more.addEventListener('click', () => { expanded = !expanded; render(current); });
 
-  const tabs = PLAN_FAMILIES.map((fam, i) => {
+  const tabs = PLAN_FAMILIES.map((f, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ptab' + (i === 0 ? ' is-on' : '');
+    b.className = 'pfam' + (i === 0 ? ' is-on' : '');
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(i === 0));
     b.tabIndex = i === 0 ? 0 : -1;
-    b.textContent = fam.label;
+    b.innerHTML = '<svg><use href="#' + (ICON[f.label] || 'a-srv') + '"/></svg>' + esc(f.label);
     b.addEventListener('click', () => {
       tabs.forEach(t => { t.classList.remove('is-on'); t.setAttribute('aria-selected', 'false'); t.tabIndex = -1; });
       b.classList.add('is-on'); b.setAttribute('aria-selected', 'true'); b.tabIndex = 0;
-      expanded = false;
-      render(fam);
+      render(f);
+    });
+    b.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); const n = tabs[(i + step + tabs.length) % tabs.length]; n.click(); n.focus(); }
     });
     tabsEl.appendChild(b);
     return b;
   });
-  render(PLAN_FAMILIES[0]);
+  render(fam);
 })();
 
 /* ---------- Third-party badges: hide cleanly if the remote image fails ---------- */
 $$('img[src^="https://hostadvice.com/"]').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }));
 
-$('#year').textContent = new Date().getFullYear();
+const yearEl = $('#year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------- Hero stage: terminal typing, deploy status, featured plan ---------- */
-(function stage() {
-  if (REDUCED) {
-    const t = $('[data-type]'); if (t) t.textContent = 'ssh root@your-server-ip';
-    return;
-  }
-  // Terminal: type a command, print its output, move on.
-  const typeEl = $('[data-type]');
-  const outEl = $('[data-type-out]');
-  const LINES = [
-    ['ssh root@epyc-ai-enterprise', 'Welcome to Ubuntu 24.04 LTS'],
-    ['docker compose up -d', '✔ Container web  Started'],
-    ['ufw allow 443/tcp', 'Rule added'],
-    ['systemctl status n8n', '● n8n.service  active (running)']
-  ];
-  let li = 0;
-  const typeLine = () => {
-    const [cmd, out] = LINES[li];
-    let c = 0;
-    typeEl.textContent = ''; outEl.innerHTML = '&nbsp;';
-    const tick = setInterval(() => {
-      typeEl.textContent = cmd.slice(0, ++c);
-      if (c >= cmd.length) {
-        clearInterval(tick);
-        setTimeout(() => { outEl.textContent = out; }, 350);
-        setTimeout(() => { li = (li + 1) % LINES.length; typeLine(); }, 2600);
-      }
-    }, 55);
-  };
-  if (typeEl && outEl) typeLine();
-
-  // Deploy card: "Provisioning" while the bar fills, then "Running" (6s cycle, matches CSS).
-  const status = $('[data-status]');
-  const cycle = () => {
-    status.textContent = 'Provisioning';
-    setTimeout(() => { status.textContent = 'Running'; }, 4200);
-  };
-  if (status) { cycle(); setInterval(cycle, 6000); }
-
-  // Featured plan card cycles through real plans from the pricing data.
-  const card = $('.ui--ticket');
-  const planEl = $('[data-plan]');
-  const tagEl = $('[data-plan-tag]');
-  const pick = [['Windows VPS', 1], ['macOS VPS', 1], ['AI-Ready VPS', 10], ['SSD VPS', 2], ['Instant USA', 2], ['Dedicated', 3]];
-  const feats = pick.map(([label, i]) => {
-    const fam = PLAN_FAMILIES.find(f => f.label === label);
-    const p = fam && fam.plans[i];
-    return p ? [label, p[0] + ' · ' + p[3] + ' RAM · ' + p[4] + ' · ' + gbp(p[6]) + '/mo'] : null;
-  }).filter(Boolean);
-  let fi = 0;
-  if (card && feats.length) setInterval(() => {
-    card.classList.add('is-swap');
-    setTimeout(() => {
-      fi = (fi + 1) % feats.length;
-      tagEl.textContent = feats[fi][0];
-      planEl.textContent = feats[fi][1];
-      card.classList.remove('is-swap');
-    }, 320);
-  }, 3600);
+/* ---------- Reveal on scroll + chart bars ---------- */
+(function reveal() {
+  const els = $$('.sec__head, .box, .price, .story, .stat, .read, .game, .faq__list, .code, .steps li, .cta__title');
+  const charts = $$('.chart');
+  if (!('IntersectionObserver' in window) || REDUCED) { charts.forEach(c => c.classList.add('in-view')); return; }
+  els.forEach(e => e.classList.add('rv'));
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in-view'); io.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  els.concat(charts).forEach(e => io.observe(e));
 })();
-
-/* ---------- Apps marquee: duplicate each row so the loop is seamless ---------- */
-$$('[data-marquee]').forEach(row => {
-  Array.from(row.children).forEach(n => row.appendChild(n.cloneNode(true)));
-});
 
 /* ---------- Network globe: dotted, rotating, with office pins and a link arc ---------- */
 (function globe() {
@@ -432,13 +444,16 @@ $$('[data-marquee]').forEach(row => {
     { v: toVec(-90.2, 38.6) },   // St. Louis, MO
     { v: toVec(55.5, 25.4) }     // Ajman, UAE
   ];
-  // Customer regions the traffic flows to (illustrative, not data-centre locations).
-  const DEST = [
-    [-0.1, 51.5, 1], [8.7, 50.1, 1], [103.8, 1.35, 1], [151.2, -33.9, 1], [-46.6, -23.5, 0],
-    [-79.4, 43.7, 0], [3.4, 6.5, 1], [72.9, 19.1, 1], [139.7, 35.7, 1], [67.0, 24.9, 1],
-    [-99.1, 19.4, 0], [-122.4, 37.8, 0], [-74.0, 40.7, 0], [28.0, -26.2, 1], [31.2, 30.0, 1],
-    [37.6, 55.8, 1], [2.35, 48.9, 0], [121.5, 31.2, 1], [-58.4, -34.6, 0], [18.1, 59.3, 1]
-  ].map(([lon, lat, office]) => ({ v: toVec(lon, lat), office }));
+  // Customer cities the traffic flows to (illustrative, not data-centre locations).
+  const CITIES = [
+    [-0.1, 51.5], [8.7, 50.1], [103.8, 1.35], [151.2, -33.9], [-46.6, -23.5], [-79.4, 43.7], [3.4, 6.5], [72.9, 19.1],
+    [139.7, 35.7], [67.0, 24.9], [-99.1, 19.4], [-122.4, 37.8], [-74.0, 40.7], [28.0, -26.2], [31.2, 30.0], [37.6, 55.8],
+    [2.35, 48.9], [121.5, 31.2], [-58.4, -34.6], [18.1, 59.3], [-87.6, 41.9], [-95.4, 29.8], [-118.2, 34.1], [-80.2, 25.8],
+    [-43.2, -22.9], [-70.6, -33.4], [-77.0, -12.0], [4.9, 52.4], [12.5, 41.9], [-3.7, 40.4], [21.0, 52.2], [28.9, 41.0],
+    [46.7, 24.7], [51.5, 25.3], [74.3, 31.5], [77.2, 28.6], [90.4, 23.8], [100.5, 13.8], [106.8, -6.2], [114.2, 22.3],
+    [126.9, 37.6], [144.9, -37.8], [174.8, -36.8], [36.8, -1.3], [-6.3, 53.3], [-123.1, 49.3], [-111.9, 40.8], [55.3, 25.3]
+  ];
+  const DEST = CITIES.map(([lon, lat]) => ({ v: toVec(lon, lat), office: lon > -30 ? 1 : 0 }));
 
   // Great-circle arc, lifted off the surface (higher for longer routes).
   const buildArc = (a, b) => {
@@ -455,8 +470,13 @@ $$('[data-marquee]').forEach(row => {
     }
     return pts;
   };
+  // Office-to-office link, office-to-customer routes, plus customer-to-customer traffic so the globe feels busy.
   const ARCS = [{ pts: buildArc(PINS[0].v, PINS[1].v), phase: 0, speed: 1, main: true }]
-    .concat(DEST.map((d, i) => ({ pts: buildArc(PINS[d.office].v, d.v), phase: (i * 0.37) % 1, speed: 0.7 + (i % 5) * 0.12 })));
+    .concat(DEST.map((d, i) => ({ pts: buildArc(PINS[d.office].v, d.v), phase: (i * 0.37) % 1, speed: 0.6 + (i % 5) * 0.14 })))
+    .concat(Array.from({ length: 34 }, (_, i) => {
+      const a = DEST[(i * 7) % DEST.length], b = DEST[(i * 13 + 5) % DEST.length];
+      return a === b ? null : { pts: buildArc(a.v, b.v), phase: (i * 0.29) % 1, speed: 0.5 + (i % 4) * 0.18, faint: true };
+    }).filter(Boolean));
 
   const TILT = 0.38;                 // lean the north pole towards the viewer
   const cT = Math.cos(TILT), sT = Math.sin(TILT);
@@ -511,14 +531,17 @@ $$('[data-marquee]').forEach(row => {
       const [x, y, z] = project(d.v, cR, sR);
       if (z <= 0.02) return;
       ctx.fillStyle = 'rgba(160,232,246,' + (0.35 + 0.6 * z).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      const k = (((now / 2400) + d.v[0] * 3) % 1 + 1) % 1;
+      ctx.strokeStyle = 'rgba(160,232,246,' + (0.4 * (1 - k) * z).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, 2 + k * 9, 0, Math.PI * 2); ctx.stroke();
     });
 
     // arcs, each with a travelling highlight
     ARCS.forEach(a => {
       const pts = a.pts.map(v => project(v, cR, sR));
       ctx.lineWidth = a.main ? 1.6 : 1;
-      ctx.strokeStyle = a.main ? 'rgba(33,184,213,0.4)' : 'rgba(33,184,213,0.2)';
+      ctx.strokeStyle = a.main ? 'rgba(33,184,213,0.45)' : a.faint ? 'rgba(107,140,255,0.12)' : 'rgba(33,184,213,0.18)';
       ctx.beginPath();
       let pen = false;
       pts.forEach(([x, y, z]) => { if (z > -0.05) { pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } else pen = false; });
@@ -528,7 +551,7 @@ $$('[data-marquee]').forEach(row => {
       for (let i = Math.max(0, head); i < Math.min(n, head + tail); i++) {
         const [x, y, z] = pts[i];
         if (z <= -0.05) continue;
-        ctx.fillStyle = 'rgba(160,232,246,' + ((i - head) / tail).toFixed(2) + ')';
+        ctx.fillStyle = (a.faint ? 'rgba(160,180,255,' : 'rgba(160,232,246,') + ((i - head) / tail).toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(x, y, a.main ? 1.8 : 1.3, 0, Math.PI * 2); ctx.fill();
       }
     });
@@ -567,23 +590,4 @@ $$('[data-marquee]').forEach(row => {
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(canvas);
   } else start();
   document.addEventListener('visibilitychange', () => { document.hidden ? stop() : visible && start(); });
-})();
-
-/* ---------- Virtual machines box: terminal cycles through Linux, Windows, macOS ---------- */
-(function osTerm() {
-  const box = $('[data-osterm]');
-  if (!box || REDUCED) return;
-  const tabs = $$('.term__tabs b', box);
-  const cmd = $('[data-os-cmd]', box), out = $('[data-os-out]', box), spec = $('[data-os-spec]', box);
-  const OS = [
-    ['ssh root@platinum-berg', 'Welcome to Ubuntu 24.04 LTS', '6 vCores · 32 GB RAM · 500 GB SSD'],
-    ['mstsc /v:winberg-x8', 'Windows Server · Remote Desktop ready', '4 vCPU · 8 GB RAM · 60 GB NVMe'],
-    ['ssh admin@mac-vps-x16', 'macOS · Xcode ready', '4 cores · 16 GB RAM · 100 GB NVMe']
-  ];
-  let i = 0;
-  setInterval(() => {
-    i = (i + 1) % OS.length;
-    tabs.forEach((t, k) => t.classList.toggle('is-on', k === i));
-    [cmd.textContent, out.textContent, spec.textContent] = OS[i];
-  }, 3200);
 })();

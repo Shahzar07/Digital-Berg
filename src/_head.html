@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESC}}">
+  <!-- Preview build: keep out of search engines. Remove this line when the site goes live on digitalberg.com. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://digitalberg.com/{{CANON}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESC}}">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@DigitalBergCS">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#070B12">
+  <script>
+    (function () { try { var t = localStorage.getItem('db-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+    // Hero design A, B or C. HERO_DEFAULT is what visitors see; ?hero=b previews another.
+    // In WordPress this becomes a theme option so the hero can be swapped from the admin.
+    (function () { var HERO_DEFAULT = 'a'; var h = (new URLSearchParams(location.search).get('hero') || '').toLowerCase(); document.documentElement.setAttribute('data-hero', /^[abc]$/.test(h) ? h : HERO_DEFAULT); })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">

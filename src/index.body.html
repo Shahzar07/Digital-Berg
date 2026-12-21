@@ -1,0 +1,507 @@
+<main id="main">
+
+<!-- ============ HERO A · dark, animated light blocks (default) ============ -->
+<section class="hero hero--a s-dark" data-hero-variant="a">
+  <div class="wrap hero__frame">
+    <div class="hero__news">
+      <a href="https://my.digitalberg.com/store/ai-ready-vps"><span class="tag">New</span>AI-ready VPS on AMD EPYC <svg width="11" height="11"><use href="#i-arrow"/></svg></a>
+      <p class="hero__offer"><b>Free setup</b> · 24-hour money-back · <a class="srv-status" href="https://my.digitalberg.com/serverstatus.php"><span class="live" aria-hidden="true"></span>All systems operational</a></p>
+    </div>
+
+    <div class="ha">
+      <div class="ha__copy">
+        <h1 class="ha__title">Servers built for <span class="grad">what you build.</span><br><span class="dim">DigitalBerg.</span></h1>
+        <div class="ha__actions">
+          <a href="#pricing" class="btn btn--accent"><span>Deploy a server</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+          <button class="cmd" type="button" data-copy="ssh root@your-server-ip" aria-label="Copy SSH command"><span class="t-mute">$</span> ssh root@your-server <svg width="13" height="13"><use href="#i-copy"/></svg></button>
+        </div>
+        <p class="ha__lead">VPS from <b>£7.57/mo</b>. Bare metal from <b>£12.99/mo</b>. Hosting <b>free</b> for students.</p>
+      </div>
+      <div class="blocks" aria-hidden="true" data-blocks></div>
+    </div>
+
+    <div class="ha__proof">
+      <p class="ha__proof-lead">Trusted by <b>409K+</b> clients<br>in <b>99+</b> countries.</p>
+      <ul class="ha__stats">
+        <li><b>2001</b><span>Hosting since</span></li>
+        <li><b>1.6M+</b><span>Sites hosted</span></li>
+        <li><b>10 Gbps</b><span>Network ports</span></li>
+        <li><b>NVMe</b><span>On every VPS</span></li>
+        <li><b>24/7</b><span>Human support</span></li>
+      </ul>
+    </div>
+    <p class="ha__quote"><span class="q">“</span>Over 99% uptime in 2025. Top 25 Linux hosting for 2026.<span class="ha__by">HostAdvice awards</span></p>
+  </div>
+</section>
+
+<!-- ============ HERO B · light, product picker ============ -->
+<section class="hero hero--b s-light" data-hero-variant="b">
+  <div class="hb__grid" aria-hidden="true"></div>
+  <div class="wrap hero__frame hb">
+    <p class="eyebrow"><span class="live" aria-hidden="true"></span>Engineers online · 24/7/365</p>
+    <h1 class="h-display hb__title">Every server you need.<br><span class="accent">One provider.</span></h1>
+    <p class="hb__lead">From a free website to AMD EPYC for AI.</p>
+    <div class="hb__picks">
+      <a href="https://my.digitalberg.com/store/dedicated-servers"><svg><use href="#a-srv"/></svg><b>Bare metal</b><span>From £12.99</span></a>
+      <a href="https://my.digitalberg.com/store/ai-ready-vps"><svg><use href="#a-ai"/></svg><b>AI servers</b><span>From £13.99</span></a>
+      <a href="https://my.digitalberg.com/store/ssd-vps"><svg><use href="#a-cloud"/></svg><b>Cloud VPS</b><span>From £8.99</span></a>
+      <a href="https://my.digitalberg.com/store/windows-vps-hosting"><svg><use href="#a-win"/></svg><b>Windows VPS</b><span>From £7.57</span></a>
+      <a href="https://my.digitalberg.com/store/game-servers"><svg><use href="#a-game"/></svg><b>Game servers</b><span>From £1.99</span></a>
+      <a href="https://my.digitalberg.com/store/ssd-hosting"><svg><use href="#a-web"/></svg><b>Web hosting</b><span>Free</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HERO C · dark split, live deploy console ============ -->
+<section class="hero hero--c s-dark" data-hero-variant="c">
+  <div class="wrap hero__frame hc">
+    <div class="hc__copy">
+      <p class="mono-label">./deploy</p>
+      <h1 class="h-display hc__title">Pick it. Deploy it.<br><span class="accent">Own it.</span></h1>
+      <p class="hc__lead">Full root on NVMe servers in minutes.</p>
+      <div class="btn-row">
+        <a href="#pricing" class="btn btn--accent"><span>Deploy a server</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+        <a href="https://digitalberg.com/contact_digitalberg/" class="btn btn--line"><span>Talk to sales</span></a>
+      </div>
+    </div>
+    <div class="console" aria-hidden="true" data-console>
+      <div class="console__head"><span class="dots"><i></i><i></i><i></i></span>New server</div>
+      <div class="console__row"><span>Region</span><b>St. Louis, US</b></div>
+      <div class="console__row"><span>Server</span><b data-c-plan>EPYC AI Enterprise</b></div>
+      <div class="console__row"><span>Specs</span><b data-c-spec>24 vCores · 64 GB · 450 GB NVMe</b></div>
+      <div class="console__row"><span>OS</span><b data-c-os>Ubuntu 24.04</b></div>
+      <div class="console__bar"><i></i></div>
+      <div class="console__foot"><span class="pill" data-c-state>Provisioning</span><b data-c-price>£200.00/mo</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- Preview helper so the client can compare hero designs. Remove for production. -->
+<div class="hero-switch" role="group" aria-label="Preview hero design">
+  <span>Hero</span><button type="button" data-hero-set="a">A</button><button type="button" data-hero-set="b">B</button><button type="button" data-hero-set="c">C</button>
+</div>
+
+<!-- ============ PRODUCTS · bento ============ -->
+<section class="sec s-light" id="products">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="mono-label">./products</p>
+      <h2 class="h-display">One home for your infrastructure</h2>
+      <p class="sec__lead">Compute, storage and network. Run by DigitalBerg, built to work together.</p>
+    </div>
+
+    <div class="prod">
+      <nav class="prod__nav" aria-label="Product categories">
+        <a href="#p-compute" data-cat="p-compute" class="is-on"><i></i>Compute</a>
+        <a href="#p-storage" data-cat="p-storage"><i></i>Storage</a>
+        <a href="#p-network" data-cat="p-network"><i></i>Network</a>
+        <a href="#p-build" data-cat="p-build"><i></i>Build</a>
+      </nav>
+
+      <div class="bento">
+        <!-- COMPUTE -->
+        <div class="bgroup" id="p-compute" data-tone="compute">
+          <a class="box box--7" href="https://my.digitalberg.com/store/dedicated-servers">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Bare metal</h3>
+            <p>Dedicated servers, ready in minutes. Every core is yours.</p>
+            <div class="art">
+              <div class="ui ui--pick">
+                <div class="ui__bar"><b><svg width="12" height="12"><use href="#a-srv"/></svg>Dedicated</b><span class="ui__sel">All regions <svg width="10" height="10"><use href="#i-chev"/></svg></span></div>
+                <div class="ui__opt is-on"><span class="geo">STL</span><div><b>Dual Xeon Gold 6130</b><small>32C/64T · 128 GB · 2 TB NVMe · 10G port</small></div><i class="tick"><svg width="10" height="10"><use href="#i-check"/></svg></i></div>
+                <div class="ui__opt"><span class="geo">STL</span><div><b>AMD Ryzen 9 3900X</b><small>12C/24T · 32 GB · 4 TB</small></div><i class="tick"></i></div>
+              </div>
+            </div>
+          </a>
+          <a class="box box--5" href="https://my.digitalberg.com/store/ai-ready-vps">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>AI servers</h3>
+            <p>AMD EPYC and Ryzen, tuned for your own models.</p>
+            <div class="art">
+              <div class="tiles">
+                <span><svg><use href="#a-ai"/></svg>LLMs</span>
+                <span><svg><use href="#a-flow"/></svg>n8n</span>
+                <span><svg><use href="#i-dock"/></svg>Docker</span>
+                <span><svg><use href="#i-py"/></svg>Python</span>
+                <span><svg><use href="#i-gpu"/></svg>EPYC</span>
+              </div>
+            </div>
+          </a>
+          <a class="box box--5" href="https://my.digitalberg.com/store/ssd-vps">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Virtual machines</h3>
+            <p>Linux, Windows and macOS VPS.</p>
+            <div class="art">
+              <div class="ui ui--vm" data-osterm>
+                <div class="ui__bar"><b>VM type</b><span class="os"><em class="is-on">Linux</em><em>Windows</em><em>macOS</em></span></div>
+                <div class="ui__opt is-on"><div><b data-vm-name>Platinum Berg</b><small data-vm-spec>6 vCores · 32 GB · 500 GB SSD</small></div><i class="tick"><svg width="10" height="10"><use href="#i-check"/></svg></i></div>
+                <div class="ui__opt"><div><b>Premium Berg</b><small>4 vCores · 16 GB · 300 GB SSD</small></div><i class="tick"></i></div>
+              </div>
+            </div>
+          </a>
+          <a class="box box--7" href="https://my.digitalberg.com/store/instant-dedicated-servers-usa">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Pre-configured servers</h3>
+            <p>72 instant dedicated servers in the USA.</p>
+            <div class="art">
+              <ol class="ui ui--list">
+                <li><span class="n">01</span><b>Ryzen 7 5800H</b><small>8C · 32 GB · 1 TB NVMe</small><em>£40.00</em></li>
+                <li><span class="n">02</span><b>Intel i7-8700K</b><small>6C · 32 GB · 2× 480 GB SSD</small><em>£62.99</em></li>
+                <li><span class="n">03</span><b>Dual Xeon Gold 6130</b><small>32C · 128 GB · 2 TB NVMe</small><em>£218.99</em></li>
+              </ol>
+            </div>
+          </a>
+          <a class="box box--7" href="https://my.digitalberg.com/store/ssd-hosting">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Free web hosting</h3>
+            <p>For students and freelancers. SSD, unlimited traffic.</p>
+            <div class="art">
+              <div class="ui ui--site">
+                <div class="ui__url"><i></i><i></i><i></i><span>your-portfolio.com</span></div>
+                <div class="site"><span class="l1"></span><span class="l2"></span><span class="l3"></span><div class="cards"><i></i><i></i><i></i></div></div>
+              </div>
+              <span class="free">£0<small>/mo</small></span>
+            </div>
+          </a>
+          <a class="box box--5" href="https://my.digitalberg.com/store/game-servers">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Game servers</h3>
+            <p>Minecraft, Rust, ARK and more.</p>
+            <div class="art">
+              <div class="fan-cards">
+                <span style="--r:-9deg;--x:-62px"><img src="assets/games/rust.svg" alt="" loading="lazy"><b>Rust</b></span>
+                <span style="--r:8deg;--x:62px"><img src="assets/games/ark.svg" alt="" loading="lazy"><b>ARK</b></span>
+                <span style="--r:0deg;--x:0px" class="top"><img src="assets/games/minecraft.svg" alt="" loading="lazy"><b>Minecraft</b></span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- STORAGE -->
+        <div class="bgroup" id="p-storage" data-tone="storage">
+          <a class="box box--7" href="https://my.digitalberg.com/store/ai-ready-vps">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>NVMe storage</h3>
+            <p>Fast NVMe on every VPS. Up to 2 TB on bare metal.</p>
+            <div class="art">
+              <div class="drive" aria-hidden="true">
+                <svg viewBox="0 0 220 120"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="6" y="20" width="200" height="86" rx="3"/><path d="M14 28h184M14 98h184"/><circle cx="66" cy="63" r="30"/><circle cx="66" cy="63" r="20"/><circle cx="66" cy="63" r="4"/><path d="M66 63L124 40"/><rect x="140" y="40" width="54" height="10"/><rect x="140" y="56" width="54" height="10"/><rect x="140" y="72" width="34" height="10"/></g><path d="M24 30 L 6 46 M24 40 L 6 56 M24 50 L 6 66 M24 60L6 76M24 70L6 86M24 80L6 96" stroke="currentColor" stroke-width=".6" opacity=".5"/></svg>
+              </div>
+              <div class="ui ui--chip"><span class="ic"><svg width="18" height="18"><use href="#a-db"/></svg></span><div><b>NVMe Block</b><small>2 TB · RAID 1</small></div></div>
+            </div>
+          </a>
+          <a class="box box--5" href="https://my.digitalberg.com/store/codeguard">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Backups</h3>
+            <p>Automatic, off-site, one-click restore.</p>
+            <div class="art">
+              <div class="ui ui--chart">
+                <div class="ui__bar"><b>Backup history</b><span class="ui__sel">Daily</span></div>
+                <div class="chart"><i style="--h:38%"></i><i style="--h:44%"></i><i style="--h:41%"></i><i style="--h:52%"></i><i style="--h:57%"></i><i style="--h:55%"></i><i style="--h:63%"></i><i style="--h:68%"></i><i style="--h:66%"></i><i style="--h:74%"></i><i style="--h:79%"></i><i style="--h:84%"></i><i style="--h:90%"></i></div>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- NETWORK -->
+        <div class="bgroup" id="p-network" data-tone="network">
+          <a class="box box--5" href="https://my.digitalberg.com/store/ai-ready-vps">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>10G network</h3>
+            <p>10 Gbps ports on EPYC and dedicated.</p>
+            <div class="art">
+              <svg class="topo" viewBox="0 0 260 130" aria-hidden="true">
+                <g class="topo__lines" fill="none" stroke="currentColor" stroke-width="1"><path d="M130 22V58M130 58L52 96M130 58L130 104M130 58L208 96M52 96L130 104L208 96"/></g>
+                <g class="topo__flow" fill="none" stroke-width="1.6"><path d="M130 22V58L52 96"/><path d="M130 22V58L208 96"/><path d="M130 22V58L130 104"/></g>
+                <g class="topo__nodes"><rect x="112" y="10" width="36" height="22" rx="4"/><rect x="114" y="48" width="32" height="20" rx="4"/><rect x="36" y="86" width="32" height="20" rx="4"/><rect x="114" y="94" width="32" height="20" rx="4"/><rect x="192" y="86" width="32" height="20" rx="4"/></g>
+                <g class="topo__txt" font-size="7" text-anchor="middle"><text x="130" y="24">EDGE</text><text x="130" y="61">CORE</text><text x="52" y="99">VPS</text><text x="130" y="107">METAL</text><text x="208" y="99">AI</text></g>
+              </svg>
+            </div>
+          </a>
+          <a class="box box--7" href="https://digitalberg.com/knowledge-base/">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <h3>Firewall</h3>
+            <p>Server-level protection, set from your panel or the CLI.</p>
+            <div class="art">
+              <div class="ui ui--fw">
+                <div class="ui__bar"><b>fw-prod-stl</b><span class="ui__sel">Inbound</span></div>
+                <div class="rule"><span class="ok">Allow</span><code>22/tcp</code><small>SSH · your IP</small></div>
+                <div class="rule"><span class="ok">Allow</span><code>443/tcp</code><small>HTTPS · anywhere</small></div>
+                <div class="rule"><span class="no">Deny</span><code>*</code><small>Everything else</small></div>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- BUILD -->
+        <div class="bgroup" id="p-build" data-tone="build">
+          <a class="box box--12 box--custom" href="custom-infrastructure.html">
+            <span class="box__go"><svg width="12" height="12"><use href="#i-arrow"/></svg></span>
+            <div class="box__txt">
+              <h3>Custom infrastructure</h3>
+              <p>Tailored bare metal, private cloud and networking. Designed with you.</p>
+            </div>
+            <div class="art art--blueprint">
+              <div class="ui ui--chip ui--cpu"><span class="ic ic--cpu">AMD<br>EPYC</span><div><b>AMD EPYC</b><small>Up to 128 cores per node</small></div></div>
+              <svg class="bp" viewBox="0 0 420 170" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1"><rect x="150" y="10" width="250" height="150"/><path d="M150 50h250M150 90h250M150 130h250M290 10v150"/><rect x="300" y="20" width="40" height="20"/><rect x="350" y="20" width="40" height="20"/><rect x="300" y="60" width="90" height="20"/><rect x="300" y="100" width="40" height="20"/><rect x="350" y="100" width="40" height="20"/><rect x="300" y="138" width="90" height="14"/></g>
+                <g class="bp__fan"><circle cx="220" cy="108" r="34"/><circle cx="220" cy="108" r="22"/><circle cx="220" cy="108" r="6"/></g>
+                <g fill="currentColor" opacity=".5"><circle cx="412" cy="40" r="2"/><circle cx="412" cy="80" r="2"/><circle cx="412" cy="120" r="2"/></g>
+              </svg>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING · featured plan block ============ -->
+<section class="sec s-light sec--tight" id="pricing">
+  <div class="wrap">
+    <div class="price">
+      <div class="price__pick">
+        <h2 class="price__title">Pick a plan.<br><span>Deploy today.</span></h2>
+        <ul class="price__perks">
+          <li><svg width="14" height="14"><use href="#i-check"/></svg>Free setup on most VPS</li>
+          <li><svg width="14" height="14"><use href="#i-check"/></svg>24-hour money-back*</li>
+          <li><svg width="14" height="14"><use href="#i-check"/></svg>Pay in GBP or USD</li>
+        </ul>
+        <div class="price__fams" role="tablist" aria-label="Plan families" id="pricingTabs"></div>
+      </div>
+      <div class="price__hero" id="pricingFeat" aria-live="polite"></div>
+      <div class="price__list">
+        <div class="price__list-head">
+          <h3>Built to scale.</h3>
+          <a href="https://my.digitalberg.com/store" class="link">Full pricing <svg width="11" height="11"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul id="pricingList"></ul>
+        <p class="price__note" id="pricingNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY · rack ============ -->
+<section class="sec s-dark sec--why" id="why">
+  <div class="wrap why">
+    <div class="why__copy">
+      <p class="mono-label">./why-digitalberg</p>
+      <h2 class="h-display">The power of bare metal. The ease of cloud.</h2>
+      <div class="feat" data-accordion>
+        <div class="feat__item is-on">
+          <button class="feat__btn" type="button" aria-expanded="true">Bare-metal performance</button>
+          <p class="feat__body">Dedicated hardware on NVMe. No noisy neighbours.</p>
+        </div>
+        <div class="feat__item">
+          <button class="feat__btn" type="button" aria-expanded="false">Cloud on OpenStack</button>
+          <p class="feat__body" hidden>OpenStack Gold Member. Scale VPS in minutes.</p>
+        </div>
+        <div class="feat__item">
+          <button class="feat__btn" type="button" aria-expanded="false">Truly global</button>
+          <p class="feat__body" hidden>Customers in 99+ countries. Offices in the US and UAE.</p>
+        </div>
+        <div class="feat__item">
+          <button class="feat__btn" type="button" aria-expanded="false">Priced to scale</button>
+          <p class="feat__body" hidden>From free hosting to EPYC. Pay in GBP or USD.</p>
+        </div>
+        <div class="feat__item">
+          <button class="feat__btn" type="button" aria-expanded="false">People, not tickets</button>
+          <p class="feat__body" hidden>Real engineers, 24/7/365.</p>
+        </div>
+      </div>
+    </div>
+    <div class="why__art">
+      <span class="xh" style="left:0;top:0"></span><span class="xh" style="right:0;top:0"></span><span class="xh" style="left:0;bottom:0"></span><span class="xh" style="right:0;bottom:0"></span>
+      {{RACK}}
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRUST · stories ============ -->
+<section class="sec s-light" id="trust">
+  <div class="wrap">
+    <div class="sec__head sec__head--row">
+      <h2 class="h-display">Trusted since 2001</h2>
+      <a href="https://hostadvice.com/hosting-company/digitalberg-reviews/" class="btn btn--dark" target="_blank" rel="noopener"><span>Read reviews</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+    </div>
+    <div class="car" data-carousel>
+      <div class="car__ctrl">
+        <button type="button" class="car__btn" aria-label="Previous story"><svg width="14" height="14" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="car__btn" aria-label="Next story"><svg width="14" height="14"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="car__track">
+        <div class="slide">
+          <article class="story story--a">
+            <p class="story__q">“Over 99% uptime in 2025.”</p>
+            <p class="story__by">HostAdvice <span>/</span> Uptime award</p>
+            <div class="badges">
+              <img src="https://hostadvice.com/awards/2025-over-99-uptime.png" alt="HostAdvice 2025 over 99% uptime" width="64" height="64" loading="lazy">
+              <img src="https://hostadvice.com/awards/2026-top-25-linux-hosting.png" alt="HostAdvice 2026 top 25 Linux hosting" width="64" height="64" loading="lazy">
+            </div>
+            <a href="https://hostadvice.com/hosting-company/digitalberg-reviews/" class="link" target="_blank" rel="noopener">Read reviews <svg width="11" height="11"><use href="#i-arrow"/></svg></a>
+          </article>
+          <div class="stat"><b>99%+</b><span>Uptime in 2025</span></div>
+        </div>
+        <div class="slide">
+          <article class="story story--b">
+            <p class="story__q">“Top 25 Linux hosting for 2026.”</p>
+            <p class="story__by">HostAdvice <span>/</span> Linux hosting award</p>
+            <a href="https://hostadvice.com/hosting-company/digitalberg-reviews/" class="link" target="_blank" rel="noopener">Read reviews <svg width="11" height="11"><use href="#i-arrow"/></svg></a>
+          </article>
+          <div class="stat"><b>409K+</b><span>Clients since 2001</span></div>
+        </div>
+        <div class="slide">
+          <article class="story story--c">
+            <p class="story__q">“Proud OpenStack Foundation Gold Member.”</p>
+            <p class="story__by">DigitalBerg <span>/</span> Cloud platform</p>
+            <a href="https://my.digitalberg.com/store/openstack-vps" class="link">Explore OpenStack VPS <svg width="11" height="11"><use href="#i-arrow"/></svg></a>
+          </article>
+          <div class="stat"><b>1.6M+</b><span>Sites and apps hosted</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reads">
+      <a class="read" href="https://digitalberg.com/knowledge-base/"><span class="read__art read__art--a" aria-hidden="true"><i></i><i></i><i></i></span><p>Guides for every server we sell</p><span class="read__tag">Knowledge base</span></a>
+      <a class="read" href="https://my.digitalberg.com/serverstatus.php"><span class="read__art read__art--b" aria-hidden="true"><i></i><i></i><i></i></span><p>Live status of our network</p><span class="read__tag">Status</span></a>
+      <a class="read" href="https://digitalberg.com/digitalberg-hardware-information/"><span class="read__art read__art--c" aria-hidden="true"><i></i><i></i><i></i></span><p>The hardware behind your workloads</p><span class="read__tag">Hardware</span></a>
+      <a class="read" href="https://digitalberg.com/green-hosting/"><span class="read__art read__art--d" aria-hidden="true"><i></i><i></i><i></i></span><p>How we keep hosting green</p><span class="read__tag">Article</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME SERVERS ============ -->
+<section class="sec s-alt" id="gaming">
+  <div class="wrap">
+    <div class="sec__head sec__head--row">
+      <h2 class="h-display">Your game. Your server.</h2>
+      <a href="https://my.digitalberg.com/store/game-servers" class="btn btn--line"><span>All games</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+    </div>
+    <div class="games">
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/minecraft-gold"><img src="assets/games/minecraft.svg" alt="" loading="lazy"><h3>Minecraft</h3><span>From £5.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/rust"><img src="assets/games/rust.svg" alt="" loading="lazy"><h3>Rust</h3><span>£12.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/ark-survival-evolved"><img src="assets/games/ark.svg" alt="" loading="lazy"><h3>ARK</h3><span>£10.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/7-days-to-die"><img src="assets/games/7days.svg" alt="" loading="lazy"><h3>7 Days to Die</h3><span>£12.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/conan-exiles"><img src="assets/games/conan.svg" alt="" loading="lazy"><h3>Conan Exiles</h3><span>£14.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/garrys-mod"><img src="assets/games/garrysmod.svg" alt="" loading="lazy"><h3>Garry's Mod</h3><span>£12.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/unturned"><img src="assets/games/unturned.svg" alt="" loading="lazy"><h3>Unturned</h3><span>£6.99/mo</span></a>
+      <a class="game" href="https://my.digitalberg.com/store/game-servers/call-of-duty-4"><img src="assets/games/cod4.svg" alt="" loading="lazy"><h3>Call of Duty 4</h3><span>£10.99/mo</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GLOBAL REACH ============ -->
+<section class="sec s-dark sec--globe" id="network">
+  <div class="wrap">
+    <div class="sec__head sec__head--center">
+      <p class="mono-label">./global</p>
+      <h2 class="h-display">Serving 99+ countries</h2>
+      <a href="https://digitalberg.com/data-center/" class="btn btn--accent"><span>Our data centres</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+    </div>
+    <div class="globe-box">
+      <canvas class="globe-canvas" id="globe" aria-hidden="true"></canvas>
+      <div class="loc" data-tabs>
+        <div class="loc__tabs" role="tablist" aria-label="Offices">
+          <button role="tab" class="loc__tab is-on" aria-selected="true" aria-controls="of-us" id="oft-us"><span class="flag">US</span>St. Louis</button>
+          <button role="tab" class="loc__tab" aria-selected="false" aria-controls="of-ae" id="oft-ae" tabindex="-1"><span class="flag">AE</span>Ajman</button>
+        </div>
+        <div role="tabpanel" id="of-us" aria-labelledby="oft-us" class="loc__panel">
+          <p class="loc__row"><b>St. Louis, MO</b>Suite 910, 210 North Tucker Blvd</p>
+          <div class="chips"><span class="chip">Instant dedicated</span><span class="chip">Dedicated</span><span class="chip">VPS</span></div>
+        </div>
+        <div role="tabpanel" id="of-ae" aria-labelledby="oft-ae" class="loc__panel" hidden>
+          <p class="loc__row"><b>Ajman Free Zone, UAE</b>Business District, B.C 1300703</p>
+          <div class="chips"><span class="chip">Sales</span><span class="chip">Support</span><span class="chip">Partners</span></div>
+        </div>
+      </div>
+      <ul class="globe-stats">
+        <li><b data-count="99">99+</b><span>Countries</span></li>
+        <li><b>24/7</b><span>Network monitoring</span></li>
+        <li><b>10G</b><span>Ports available</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEVELOPERS ============ -->
+<section class="sec s-light" id="developers">
+  <div class="wrap dev">
+    <div class="dev__copy">
+      <p class="mono-label">./developers</p>
+      <h2 class="h-display">Your servers. Your tools.</h2>
+      <p class="sec__lead">Full root. Bring your own stack.</p>
+      <a href="https://digitalberg.com/knowledge-base/" class="btn btn--line"><span>Read the docs</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+    </div>
+    <div class="code" data-tabs>
+      <div class="code__tabs" role="tablist" aria-label="Code examples">
+        <button role="tab" class="code__tab is-on" aria-selected="true" aria-controls="cd-1" id="cdt-1">SSH</button>
+        <button role="tab" class="code__tab" aria-selected="false" aria-controls="cd-2" id="cdt-2" tabindex="-1">Docker</button>
+        <button role="tab" class="code__tab" aria-selected="false" aria-controls="cd-3" id="cdt-3" tabindex="-1">n8n</button>
+        <button role="tab" class="code__tab" aria-selected="false" aria-controls="cd-4" id="cdt-4" tabindex="-1">Firewall</button>
+        <button type="button" class="code__copy">Copy</button>
+      </div>
+<div role="tabpanel" id="cd-1" aria-labelledby="cdt-1" class="code__panel"><pre><code><span class="c"># Connect to your new DigitalBerg server</span>
+<span class="k">ssh</span> root@<span class="s">your-server-ip</span>
+
+<span class="c"># Update the system</span>
+<span class="k">apt</span> update &amp;&amp; <span class="k">apt</span> upgrade -y
+
+<span class="c"># Create a non-root user with sudo</span>
+<span class="k">adduser</span> <span class="s">deploy</span>
+<span class="k">usermod</span> -aG sudo <span class="s">deploy</span></code></pre></div>
+<div role="tabpanel" id="cd-2" aria-labelledby="cdt-2" class="code__panel" hidden><pre><code><span class="c"># Install Docker Engine</span>
+<span class="k">curl</span> -fsSL https://get.docker.com | sh
+
+<span class="c"># Run a web server</span>
+<span class="k">docker</span> run -d --name web \
+  -p 80:80 --restart unless-stopped \
+  <span class="s">nginx:stable</span></code></pre></div>
+<div role="tabpanel" id="cd-3" aria-labelledby="cdt-3" class="code__panel" hidden><pre><code><span class="c"># Self-host n8n on your server</span>
+<span class="k">docker</span> volume create n8n_data
+
+<span class="k">docker</span> run -d --name n8n \
+  --restart unless-stopped \
+  -p 5678:5678 \
+  -v n8n_data:/home/node/.n8n \
+  <span class="s">docker.n8n.io/n8nio/n8n</span></code></pre></div>
+<div role="tabpanel" id="cd-4" aria-labelledby="cdt-4" class="code__panel" hidden><pre><code><span class="c"># Lock down your server with UFW</span>
+<span class="k">ufw</span> default deny incoming
+<span class="k">ufw</span> allow <span class="s">OpenSSH</span>
+<span class="k">ufw</span> allow <span class="s">443/tcp</span>
+<span class="k">ufw</span> enable</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec s-alt" id="faq">
+  <div class="wrap faq">
+    <div>
+      <h2 class="h-display">Questions, answered</h2>
+      <a href="https://my.digitalberg.com/submitticket.php" class="btn btn--line"><span>Ask an engineer</span></a>
+    </div>
+    <div class="faq__list">
+      <details open><summary>Do you offer a money-back guarantee?</summary><p>Yes, 24 hours on AI-ready, Game and Windows VPS. Instant USA servers are not refundable.</p></details>
+      <details><summary>Are there setup fees?</summary><p>Most VPS plans set up free. Some dedicated servers have a one-off fee, shown before you order.</p></details>
+      <details><summary>Which currencies can I pay in?</summary><p>GBP by default. Switch to USD in the store.</p></details>
+      <details><summary>Can I host a website for free?</summary><p>Yes. 1 GB SSD and unlimited traffic, with your own domain.</p></details>
+      <details><summary>Do I get root access?</summary><p>Yes. Root on Linux, administrator on Windows.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="sec s-light cta" id="start">
+  <div class="wrap">
+    <span class="xh" style="left:0;top:0"></span><span class="xh" style="right:0;top:0"></span>
+    <h2 class="h-display cta__title">Deploy your next server today</h2>
+    <p class="sec__lead">A VPS in minutes. Bare metal and custom builds with our team.</p>
+    <div class="btn-row">
+      <a href="#pricing" class="btn btn--dark"><span>Deploy a server</span><span class="btn__arr"><svg width="14" height="14"><use href="#i-arrow"/></svg></span></a>
+      <a href="https://digitalberg.com/contact_digitalberg/" class="btn btn--line"><span>Talk to sales</span></a>
+    </div>
+  </div>
+</section>
+
+</main>

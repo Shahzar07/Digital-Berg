@@ -1,0 +1,8 @@
+# Keep private and large files off Vercel
+*.mov
+*.mp4
+*.wav
+assets/frames/
+assets/transcript.md
+abc.js
+README.md

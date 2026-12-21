@@ -1,0 +1,13 @@
+.vercel
+
+# Client screen recordings and derived files (large / private)
+*.mov
+*.mp4
+*.m4a
+*.wav
+assets/frames/
+
+# Client feedback notes and local Vercel link (private)
+assets/transcript.md
+.vercel
+abc.js

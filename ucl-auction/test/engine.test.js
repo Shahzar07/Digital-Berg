@@ -5,75 +5,58 @@ const U = require('../engine.js');
 
 const run = (s, ...steps) => steps.reduce((x, [type, args]) => U.act(x, type, args), s);
 const sell = (s) => run(s, ['call'], ['call'], ['call'], ['next']);
-function sign(ids) {
-  let s = run(U.create(), ['start']);
-  ids.forEach((player, team) => { s = sell(run(s, ['nominate', { player }], ['bid', { team, amount: 10 }])); });
-  return s;
-}
+const begin = () => U.act(U.create(), 'start');
 // draw the first eligible player and sell to `team` at `amount`
 const lot = (s, team, amount, player = U.upNext(s)[0]) => sell(run(s, ['draw', { player }], ['bid', { team, amount }]));
 
-test('direct signing: Rs. 10 opening, increment, one per team, purse untouched', () => {
-  let s = run(U.create(), ['start'], ['nominate', { player: 'haris' }]);
-  assert.throws(() => U.act(s, 'bid', { team: 0, amount: 5 }), /Minimum is 10/);
-  s = run(s, ['bid', { team: 0, amount: 10 }]);
-  assert.throws(() => U.act(s, 'bid', { team: 1, amount: 15 }), /Minimum is 20/);
-  s = sell(run(s, ['bid', { team: 1, amount: 500 }]));
-  assert.equal(U.purse(s, 1), 100);
-  s = run(s, ['nominate', { player: 'hayan' }]);
-  assert.match(U.refuse(s, 1, 10), /Already signed Haris/);
-  assert.throws(() => U.act(U.act(s, 'pass'), 'nominate', { player: 'ali-raza' }));
-});
-
-test('nine players enter, ordered platinum, gold, silver and repeat', () => {
-  const s = sign(['haris', 'basit', 'tehami']);
+test('twelve players enter, ordered platinum, gold, silver and repeat', () => {
+  const s = begin();
   assert.equal(s.phase, 'draw');
-  assert.deepEqual(U.runningOrder(s).map((c) => c[0]).join(''), 'pgspgspgp');
+  assert.deepEqual(U.runningOrder(s).map((c) => c[0]).join(''), 'pgspgspgspgp');
   assert.throws(() => U.act(s, 'draw', { player: 'ahad' }));
 });
 
 test('bids open at base, move in fives, keep the reserve', () => {
-  let s = sign(['haris', 'basit', 'tehami']);
+  let s = begin();
   s = run(s, ['draw', { player: 'hayan' }]);
   assert.match(U.refuse(s, 0, 25), /Minimum is 30/);
   assert.match(U.refuse(s, 0, 32), /5s/);
-  assert.match(U.refuse(s, 0, 85), /Limit is 80/);
-  assert.equal(U.refuse(s, 0, 80), null);
+  assert.match(U.refuse(s, 0, 75), /Limit is 70/);
+  assert.equal(U.refuse(s, 0, 70), null);
   s = run(s, ['bid', { team: 0, amount: 30 }], ['call'], ['call']);
   assert.equal(U.refuse(s, 0, 35), 'Leading');
   s = run(s, ['bid', { team: 1, amount: 35 }]);
   assert.equal(s.lot.calls, 0, 'a new bid resets the calls');
   s = sell(s);
   assert.equal(U.purse(s, 1), 65);
-  assert.equal(U.maxBid(s, 1), 55);
+  assert.equal(U.maxBid(s, 1), 45);
 });
 
-test('unsold players come back in a second round; ruling only when nobody can afford them', () => {
-  // Team 1 overspends, so the last platinum cannot be bought at 30
-  let s = sign(['aashib', 'tehami', 'ammar']); // 5 platinum, 3 gold, 1 silver left
-  s = run(s, ['draw', { player: U.upNext(s)[0] }], ['bid', { team: 0, amount: 80 }]);
-  assert.equal(U.wouldStrand(s), true);
+test('unsold players come back; ruling only when nobody can afford them', () => {
+  // Team 1 spends 70 on the first platinum and can only ever pay 10 after that
+  let s = begin();
+  s = run(s, ['draw', { player: U.upNext(s)[0] }], ['bid', { team: 0, amount: 70 }]);
+  assert.equal(U.wouldStrand(s), false, 'three silvers at 10 are still there');
   s = sell(s);
-  s = lot(s, 1, 15); s = lot(s, 1, 10); s = lot(s, 1, 30); // team 2 full
-  s = lot(s, 2, 15); s = lot(s, 2, 30); s = lot(s, 2, 15); // team 3 full
+  const afterGold = lot(s, 1, 15);
+  assert.equal(U.wouldStrand(run(afterGold, ['draw', { player: U.upNext(afterGold)[0] }], ['bid', { team: 1, amount: 10 }])), true);
+  // Teams 2 and 3 fill up: G S P G S P G S
+  for (const [team, amount] of [[1, 15], [1, 10], [1, 30], [1, 15], [2, 10], [2, 30], [2, 15], [2, 10]]) s = lot(s, team, amount);
+  assert.equal(s.queue.length, 3);
   s = run(s, ['draw', { player: U.upNext(s)[0] }]);
   assert.equal(U.anyoneCanOpen(s), false);
   assert.throws(() => U.act(s, 'rule'));
   s = run(s, ['pass'], ['next']);
-  s = run(s, ['draw', { player: U.upNext(s)[0] }], ['pass'], ['next']);
+  while (s.round === 1) s = run(s, ['draw', { player: U.upNext(s)[0] }], ['pass'], ['next']);
   assert.equal(s.round, 2);
-  for (let i = 0; i < 2; i++) {
-    s = run(s, ['draw', { player: U.upNext(s)[0] }], ['rule'], ['bid', { team: 0, amount: 10 }]);
-    s = sell(s);
-  }
-  assert.equal(s.phase, 'done');
+  while (s.phase !== 'done') s = sell(run(s, ['draw', { player: U.upNext(s)[0] }], ['rule'], ['bid', { team: 0, amount: 10 }]));
+  assert.equal(U.purse(s, 0), 0);
 });
 
 test('2000 random auctions always finish with full squads and no overspend', () => {
   const rnd = (n) => Math.floor(Math.random() * n);
   for (let g = 0; g < 2000; g++) {
-    const ids = U.pool(U.create()).map((p) => p.id).sort(() => Math.random() - .5).slice(0, 3);
-    let s = sign(ids), guard = 0;
+    let s = begin(), guard = 0;
     while (s.phase !== 'done') {
       assert.ok(guard++ < 3000, 'stuck');
       if (s.phase === 'draw') { const u = U.upNext(s); s = U.act(s, 'draw', { player: u[rnd(u.length)] }); continue; }

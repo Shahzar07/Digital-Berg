@@ -7,7 +7,6 @@
   const framed = window.top !== window;
   const stageOnly = location.hash === '#stage';      // second window for the projector
   const cap = (t) => U.PLAYERS[t].name;              // the first three players are the captains
-  const money = (kind, n) => (kind === 'pkr' ? 'Rs. ' + n.toLocaleString('en') : n + ' points');
   document.body.classList.toggle('stage-only', stageOnly);
 
   /* Saved in this browser after every action, so a refresh loses nothing */
@@ -15,7 +14,12 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   let history = load(KEY, null);
-  if (!Array.isArray(history) || !history.length || history[0].v !== 1) history = [U.create()];
+  if (!Array.isArray(history) || !history.length || history[0].v !== 2) {
+    // An auction saved under the old rules cannot continue, but its team names can stay
+    const names = Array.isArray(history) && history.length && history[0].teams;
+    history = [U.create()];
+    if (names) history[0].teams = names;
+  }
   let photos = load(PHOTO_KEY, {});
   let muted = load(MUTE_KEY, false);
   let busy = false, warned = false;
@@ -79,28 +83,16 @@
 
   /* ---------- Screens ---------- */
   function lineup(s) {
-    const pick = s.phase === 'pick';
-    const signed = s.teams.filter((_, t) => U.signing(s, t)).length;
-    const waiting = s.teams.filter((_, t) => !U.signing(s, t));
     const tile = (p) => {
       const c = p.captain, w = s.won[p.id];
       const cls = 'tile ' + (c !== undefined ? 'k-' + c : w ? 'k-' + w.team : 'k-' + p.cat);
-      const line = c !== undefined ? esc(s.teams[c]) + ' captain' : w ? esc(s.teams[w.team]) + ', ' + money(w.kind, w.price) : U.LABEL[p.cat];
+      const line = c !== undefined ? esc(s.teams[c]) + ' captain' : w ? esc(s.teams[w.team]) + ', ' + w.price + ' points' : U.LABEL[p.cat];
       const body = `${pic(p.id)}<span class="cap"><b>${esc(p.name)}</b><small>${line}</small></span>`;
-      if (pick) {
-        const off = c !== undefined || w || stageOnly;
-        return `<button class="${cls}" data-do="nominate" data-player="${p.id}" ${off ? 'disabled' : ''}>${body}</button>`;
-      }
       return `<label class="${cls}">${body}<span class="add">${src(p.id) ? 'Change photo' : 'Add photo'}</span><input class="sr" type="file" accept="image/*" data-photo="${p.id}" aria-label="Photo of ${esc(p.name)}"></label>`;
     };
-    const head = pick
-      ? `<div><h1>Direct signings</h1><p>Choose who goes up. Bids are in rupees from Rs. 10 and never touch the points purse. ${waiting.length === 1 ? esc(waiting[0]) + ' still needs a signing' : waiting.length + ' teams still need a signing'}</p></div>`
-      : `<div><h1>University Cricket League</h1><p>Fifteen players, three teams, 100 points each. Select a player to change their photo</p></div>
-         <div class="fields">${s.teams.map((n, t) => `<label>${esc(cap(t))}’s team<input class="tm c${t}" data-k="tm${t}" data-team="${t}" value="${esc(n)}" maxlength="24" autocomplete="off"></label>`).join('')}
-         <label>Rupee step<input data-k="step" data-step value="${s.pkrStep}" inputmode="numeric" autocomplete="off"></label></div>`;
-    const last = pick
-      ? `<div class="go"><b>${signed} of 3 signed</b><span>One direct signing per team</span></div>`
-      : `<button class="go" data-do="start" data-k="go"><b>Start the auction</b><span>Direct signings first, then points</span></button>`;
+    const head = `<div><h1>University Cricket League</h1><p>Fifteen players, three teams, 100 points each. Select a player to change their photo</p></div>
+         <div class="fields">${s.teams.map((n, t) => `<label>${esc(cap(t))}’s team<input class="tm c${t}" data-k="tm${t}" data-team="${t}" value="${esc(n)}" maxlength="24" autocomplete="off"></label>`).join('')}</div>`;
+    const last = `<button class="go" data-do="start" data-k="go"><b>Start the auction</b><span>Platinum first, then Gold and Silver</span></button>`;
     return `<div class="lineup"><div class="head">${head}</div><div class="wall">${U.PLAYERS.map(tile).join('')}${last}</div></div>`;
   }
 
@@ -118,28 +110,27 @@
   function lot(s) {
     const p = U.byId[s.lot.player];
     return `<div class="lot">${pic(p.id)}<div class="info enter"><p class="meta" id="meta"></p>
-      <h1 class="name">${esc(p.name)}</h1>
+      <h1 class="name" style="--n:${Math.max(7, p.name.length)}">${esc(p.name)}</h1>
       <div class="mid">${WICKET}<div class="plates" id="plates"></div><div class="who" id="who"></div></div>
       <div class="act" id="act"></div></div></div>`;
   }
   let shown = '';
   function patchLot(s) {
-    const L = s.lot, p = U.byId[L.player], b = U.top(s), pkr = L.kind === 'pkr';
+    const L = s.lot, p = U.byId[L.player], b = U.top(s);
     const amount = b ? b.amount : L.open;
-    $('meta').textContent = pkr ? `Direct signing, ${U.LABEL[p.cat]} player` : `${U.LABEL[p.cat]}, player ${L.n}${s.round > 1 ? ', round ' + s.round : ' of 9'}`;
+    $('meta').textContent = `${U.LABEL[p.cat]}, player ${L.n}${s.round > 1 ? ', round ' + s.round : ' of 12'}`;
     $('wicket').dataset.calls = L.calls;
     const chars = [...String(amount)], old = [...shown];
-    $('plates').innerHTML = (pkr ? '<span class="plate rs">Rs</span>' : '') +
-      chars.map((d, i) => `<span class="plate${old.length !== chars.length || old[i] !== d ? ' hang' : ''}">${d}</span>`).join('');
+    $('plates').innerHTML = chars.map((d, i) => `<span class="plate${old.length !== chars.length || old[i] !== d ? ' hang' : ''}">${d}</span>`).join('');
     shown = String(amount);
 
     const chip = (t) => `<b class="chip c${t}">${esc(s.teams[t])}</b>`;
     const trail = L.bids.slice(-4, -1).reverse().map((x) => `${esc(s.teams[x.team])} ${x.amount}`).join(', ');
     let who;
-    if (s.phase === 'sold') who = `<b>Sold to ${esc(s.teams[b.team])}</b>for ${money(L.kind, b.amount)}`;
-    else if (s.phase === 'unsold') who = `<b>Unsold</b>${pkr ? 'Goes back to the pool' : 'Comes back in the next round'}`;
+    if (s.phase === 'sold') who = `<b>Sold to ${esc(s.teams[b.team])}</b>for ${b.amount} points`;
+    else if (s.phase === 'unsold') who = `<b>Unsold</b>Comes back in the next round`;
     else if (b) who = `${chip(b.team)}${trail ? `<p class="hist">Before that: ${trail}</p>` : `<p class="hist">Opening bid</p>`}`;
-    else who = `<b>Opening price</b>${L.ruled ? 'Organizer’s ruling, list price is ' + U.BASE[p.cat] : pkr ? 'Raises of at least Rs. ' + s.pkrStep : 'Bids go up in 5s'}`;
+    else who = `<b>Opening price</b>${L.ruled ? 'Organizer’s ruling, list price is ' + U.BASE[p.cat] : 'Bids go up in 5s'}`;
     $('who').innerHTML = who;
 
     const btn = (d, t, k, q) => `<button class="btn${q ? ' quiet' : ''}" data-do="${d}" ${q ? '' : 'data-k="primary"'}>${t}<kbd>${k}</kbd></button>`;
@@ -149,7 +140,7 @@
       act = btn('call', ['Going once', 'Going twice', 'Sold'][L.calls], 'Enter');
       if (U.wouldStrand(s)) act += `<p class="note">At ${b.amount}, the players left can no longer all be bought at list price. The sale is still valid</p>`;
     } else {
-      const stuck = !pkr && !U.anyoneCanOpen(s);
+      const stuck = !U.anyoneCanOpen(s);
       if (stuck && s.round > 1) act = btn('rule', 'Open at 10 by ruling', 'R') + '<p class="note">No team can afford the list price. The organizer can open at 10 so every squad reaches five</p>';
       else act = btn('pass', 'Mark unsold', 'X', true) + (stuck ? '<p class="note">No team can afford the opening price</p>' : '<p class="note">Waiting for the first bid</p>');
     }
@@ -157,20 +148,19 @@
   }
 
   function squad(s, t) {
-    const sg = U.signing(s, t), pts = U.wins(s, t, 'pts');
-    const li = (r) => `<li>${esc(U.byId[r.player].name)}<span>${r.kind === 'pkr' ? 'Rs. ' + r.price.toLocaleString('en') : r.price + ' pts'}</span></li>`;
-    return `<li>${esc(cap(t).split(' ').pop())}<span>Captain</span></li>` + (sg ? li(sg) : '<li class="open">Signing<span>Rupees</span></li>') +
-      pts.map(li).join('') + '<li class="open">Open<span>Points</span></li>'.repeat(U.SLOTS - pts.length);
+    const pts = U.wins(s, t);
+    const li = (r) => `<li${U.byId[r.player].name.length > 9 ? ' class="long"' : ''}>${esc(U.byId[r.player].name)}<span>${r.price} pts</span></li>`;
+    return `<li>${esc(cap(t).split(' ').pop())}<span>Captain</span></li>` + pts.map(li).join('') + '<li class="open">Open<span>Points</span></li>'.repeat(U.SLOTS - pts.length);
   }
   function teams(s) {
-    const box = $('teams'), on = !['lobby', 'pick', 'done'].includes(s.phase);
+    const box = $('teams'), on = !['lobby', 'done'].includes(s.phase);
     box.hidden = !on; box.style.display = on ? '' : 'none';
     if (!on) return;
     if (!box.children.length) box.innerHTML = [0, 1, 2].map((t) => `<article class="team c${t}"></article>`).join('');
-    const b = s.phase === 'bid' ? U.top(s) : null, pkr = s.lot && s.lot.kind === 'pkr';
+    const b = s.phase === 'bid' ? U.top(s) : null;
     [...box.children].forEach((el, t) => {
       const lead = b && b.team === t, purse = U.purse(s, t), keep = U.slots(s, t) ? 10 * (U.slots(s, t) - 1) : 0;
-      const live = lead && !pkr ? b.amount : 0;
+      const live = lead ? b.amount : 0;
       el.classList.toggle('lead', !!lead);
       const ticks = Array.from({ length: 20 }, (_, i) => {
         const v = (i + 1) * 5;
@@ -178,13 +168,12 @@
       }).join('');
       let jump = '';
       if (s.phase === 'bid' && !stageOnly) {
-        const n = U.nextAmount(s), why = U.refuse(s, t, n), raise = pkr ? [s.pkrStep * 5, s.pkrStep * 10] : [5, 10];
-        const label = why ? esc(lead ? 'Leading at ' + (pkr ? 'Rs. ' : '') + b.amount.toLocaleString('en') : why) : 'Bid ' + (pkr ? 'Rs. ' : '') + n.toLocaleString('en');
+        const n = U.nextAmount(s), why = U.refuse(s, t, n), raise = [5, 10];
+        const label = why ? esc(lead ? 'Leading at ' + b.amount : why) : 'Bid ' + n;
         jump = `<div class="jump"><button class="main" data-do="bid" data-k="b${t}" data-team="${t}" data-amount="${n}" ${why ? 'disabled' : ''}>${label}<kbd>${t + 1}</kbd></button>` +
-          raise.map((r) => `<button data-do="bid" data-k="b${t}-${r}" data-team="${t}" data-amount="${n + r}" ${U.refuse(s, t, n + r) ? 'disabled' : ''} aria-label="${esc(s.teams[t])} bid ${n + r}">${(n + r).toLocaleString('en')}</button>`).join('') +
-          (pkr ? `<form data-team="${t}"><input name="amount" data-k="a${t}" inputmode="numeric" placeholder="Rs." autocomplete="off" aria-label="${esc(s.teams[t])}, other amount in rupees" ${why ? 'disabled' : ''}></form>` : '') + '</div>';
+          raise.map((r) => `<button data-do="bid" data-k="b${t}-${r}" data-team="${t}" data-amount="${n + r}" ${U.refuse(s, t, n + r) ? 'disabled' : ''} aria-label="${esc(s.teams[t])} bid ${n + r}">${n + r}</button>`).join('') + '</div>';
       }
-      const lim = pkr ? 'Rupee bids do not touch these points' : !U.slots(s, t) ? 'Squad complete' : keep ? `Can bid up to ${U.maxBid(s, t)}, ${keep} held for open places` : `Can bid up to ${U.maxBid(s, t)}`;
+      const lim = !U.slots(s, t) ? 'Squad complete' : keep ? `Can bid up to ${U.maxBid(s, t)}, ${keep} held for open places` : `Can bid up to ${U.maxBid(s, t)}`;
       el.innerHTML = `<div class="top"><div><h2>${esc(s.teams[t])}</h2><p class="cap2">${esc(cap(t))}, captain</p></div><p class="left"><b>${purse}</b>points left</p></div>
         <div class="purse" aria-hidden="true">${ticks}</div><p class="lim">${lim}</p><ul class="squad">${squad(s, t)}</ul>${jump}`;
     });
@@ -192,8 +181,8 @@
 
   function done(s) {
     return `<div class="done">${s.teams.map((n, t) => {
-      const sg = U.signing(s, t), rows = [{ id: U.PLAYERS[t].id, line: 'Captain' }, { id: sg.player, line: 'Signed for ' + money('pkr', sg.price) }]
-        .concat(U.wins(s, t, 'pts').map((r) => ({ id: r.player, line: r.price + ' points' })));
+      const rows = [{ id: U.PLAYERS[t].id, line: 'Captain' }]
+        .concat(U.wins(s, t).map((r) => ({ id: r.player, line: r.price + ' points' })));
       return `<section class="final c${t}"><header><h2>${esc(n)}</h2><p>${100 - U.purse(s, t)} points spent<br>${U.purse(s, t)} left</p></header>
         <ul class="five">${rows.map((r) => `<li>${pic(r.id)}<div><b>${esc(U.byId[r.id].name)}</b><small>${r.line}</small></div></li>`).join('')}</ul></section>`;
     }).join('')}<div class="endbar"><ol><li>Match 1: ${esc(s.teams[0])} v ${esc(s.teams[1])}</li><li>Match 2: ${esc(s.teams[1])} v ${esc(s.teams[2])}</li><li>Match 3: ${esc(s.teams[0])} v ${esc(s.teams[2])}</li><li>Final: 1st v 2nd</li></ol>
@@ -205,11 +194,8 @@
     const li = (list) => `<ol>${list.map(([c, st]) => `<li class="${c} ${st}"></li>`).join('')}</ol>`;
     if (s.phase === 'lobby') html = '<span>Player auction 2026</span>';
     else if (s.phase === 'done') html = '<span>All 15 players placed</span>';
-    else if (s.phase === 'pick' || (s.lot && s.lot.kind === 'pkr')) {
-      const n = s.log.filter((r) => r.kind === 'pkr' && r.result === 'sold').length - (s.phase === 'sold' ? 1 : 0);
-      html = li([0, 1, 2].map((i) => ['note', i < n ? 'done' : i === n ? 'now' : ''])) + '<span class="wide">Direct signings</span>';
-    } else {
-      const past = s.log.filter((r) => r.kind === 'pts' && r.round === s.round).map((r) => [U.byId[r.player].cat, 'done']);
+    else {
+      const past = s.log.filter((r) => r.round === s.round).map((r) => [U.byId[r.player].cat, 'done']);
       if (s.phase === 'sold' || s.phase === 'unsold') past[past.length - 1][1] = 'now';
       if (s.phase === 'bid') past.push([U.byId[s.lot.player].cat, 'now']);
       const rest = U.runningOrder(s).map((c, i) => [c, s.phase === 'draw' && !i ? 'now' : '']);
@@ -227,15 +213,15 @@
   /* ---------- Render ---------- */
   let screen = '';
   function field(s) {
-    if (s.phase === 'lobby' || s.phase === 'pick' || s.phase === 'done') return 'paper';
+    if (s.phase === 'lobby' || s.phase === 'done') return 'paper';
     if (s.phase === 'draw') return U.byId[U.upNext(s)[0]].cat;
     if (s.phase === 'sold') return 't' + U.top(s).team;
-    return s.lot.kind === 'pkr' ? 'note' : U.byId[s.lot.player].cat;
+    return U.byId[s.lot.player].cat;
   }
   function render() {
     const s = now(), f = document.activeElement, k = f && f.dataset ? f.dataset.k : null;
     document.body.dataset.field = field(s);
-    const key = s.lot ? 'lot' + s.lot.kind + s.lot.n : s.phase + s.log.length + (s.phase === 'lobby' ? JSON.stringify(Object.keys(photos)) : '');
+    const key = s.lot ? 'lot' + s.lot.n + '-' + s.log.length : s.phase + s.log.length + (s.phase === 'lobby' ? JSON.stringify(Object.keys(photos)) : '');
     if (key !== screen) {
       screen = key; shown = '';
       $('main').innerHTML = s.lot ? lot(s) : s.phase === 'draw' ? draw(s) : s.phase === 'done' ? done(s) : lineup(s);
@@ -263,7 +249,7 @@
     }
     render();
     const L = now().lot, b = L && U.top(now()), n = now();
-    if (L) $('say').textContent = n.phase === 'sold' ? `${U.byId[L.player].name} sold to ${n.teams[b.team]} for ${money(L.kind, b.amount)}`
+    if (L) $('say').textContent = n.phase === 'sold' ? `${U.byId[L.player].name} sold to ${n.teams[b.team]} for ${b.amount} points`
       : n.phase === 'unsold' ? 'Unsold' : b ? `${n.teams[b.team]}, ${b.amount}${['', ', going once', ', going twice'][L.calls]}` : `${U.byId[L.player].name}, opens at ${L.open}`;
   }
 
@@ -277,38 +263,34 @@
   function record() {
     const s = now(), sold = s.log.filter((r) => r.result === 'sold');
     const team = (t) => `<span class="dot c${t}"></span>${esc(s.teams[t])}`;
-    const pk = sold.filter((r) => r.kind === 'pkr'), pt = sold.filter((r) => r.kind === 'pts');
+    const pt = sold;
     const none = (n) => `<tr><td colspan="${n}">Nothing sold yet</td></tr>`;
     sheet(`<div class="row"><h2 id="sheet-title">Auction record</h2>${close}</div>
-      <h3>Direct signings</h3><table><tr><th>Player<th>Team<th>Rupees</tr>${pk.map((r) => `<tr><td>${esc(U.byId[r.player].name)}<td>${team(r.team)}<td>${r.price.toLocaleString('en')}</tr>`).join('') || none(3)}</table>
-      <h3>Points auction</h3><table><tr><th>Player<th>Category<th>Team<th>Points</tr>${pt.map((r) => `<tr><td>${esc(U.byId[r.player].name)}<td>${U.LABEL[U.byId[r.player].cat]}${r.ruled ? ', by ruling' : ''}<td>${team(r.team)}<td>${r.price}</tr>`).join('') || none(4)}</table>
+      <h3>Sold</h3><table><tr><th>Player<th>Category<th>Team<th>Points</tr>${pt.map((r) => `<tr><td>${esc(U.byId[r.player].name)}<td>${U.LABEL[U.byId[r.player].cat]}${r.ruled ? ', by ruling' : ''}<td>${team(r.team)}<td>${r.price}</tr>`).join('') || none(4)}</table>
       <h3>Purses</h3><table><tr><th>Team<th>Spent<th>Left</tr>${s.teams.map((_, t) => `<tr><td>${team(t)}<td>${100 - U.purse(s, t)}<td>${U.purse(s, t)}</tr>`).join('')}</table>
       <p style="margin-top:24px"><button class="btn" data-do="copy">Copy results</button></p>`);
   }
   function rules() {
     sheet(`<div class="row"><h2 id="sheet-title">Rules</h2>${close}</div>
-      <h3>Squads</h3><ul><li>Five players each: the captain, one direct signing and three from the points auction</li></ul>
-      <h3>Direct signings</h3><ul><li>Bids are in rupees and open at Rs. 10. Each raise is at least Rs. ${now().pkrStep}</li><li>One per team. The amount is recorded separately and does not reduce the 100 points</li></ul>
-      <h3>Points auction</h3><ul><li>Players come out Platinum, Gold, Silver, then Platinum again until everyone is sold</li><li>Opening prices are Platinum 30, Gold 15, Silver 10. Bids go up in 5s</li><li>A team must keep 10 points for every place it still has to fill after the current one</li><li>A player with no bid is unsold and comes back in the next round</li><li>If no team can afford a returning player at list price, the organizer can open that player at 10</li></ul>
+      <h3>Squads</h3><ul><li>Five players each: the captain and four from the auction</li></ul>
+      <h3>Auction</h3><ul><li>Players come out Platinum, Gold, Silver, then Platinum again until everyone is sold</li><li>Opening prices are Platinum 30, Gold 15, Silver 10. Bids go up in 5s</li><li>A team must keep 10 points for every place it still has to fill after the current one</li><li>A player with no bid is unsold and comes back in the next round</li><li>If no team can afford a returning player at list price, the organizer can open that player at 10</li></ul>
       <h3>League</h3><ul><li>Win 2, tie 1 each, loss 0. The top two play the final, net run rate breaks ties</li></ul>
       <h3>Keys</h3><table><tr><th>Key<th>Action</tr><tr><td>1, 2, 3<td>Minimum bid for that team</tr><tr><td>Enter<td>Going once, going twice, sold, continue</tr><tr><td>X<td>Mark unsold</tr><tr><td>U<td>Undo</tr></table>`);
   }
   function resultsText() {
     const s = now(), out = ['University Cricket League, auction results', ''];
     s.teams.forEach((n, t) => {
-      const sg = U.signing(s, t);
       out.push(`${n} (${U.purse(s, t)} points left)`, `- ${cap(t)}, captain`);
-      if (sg) out.push(`- ${U.byId[sg.player].name}, direct signing, ${money('pkr', sg.price)}`);
-      U.wins(s, t, 'pts').forEach((r) => out.push(`- ${U.byId[r.player].name}, ${U.LABEL[U.byId[r.player].cat]}, ${r.price} points${r.ruled ? ' (organizer ruling)' : ''}`));
+      U.wins(s, t).forEach((r) => out.push(`- ${U.byId[r.player].name}, ${U.LABEL[U.byId[r.player].cat]}, ${r.price} points${r.ruled ? ' (organizer ruling)' : ''}`));
       out.push('');
     });
     return out.join('\n').trim();
   }
   function csv() {
     const s = now(), q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
-    const rows = [['Player', 'Category', 'Team', 'How', 'Points', 'PKR']];
-    s.teams.forEach((n, t) => rows.push([cap(t), 'Silver', n, 'Captain', '', '']));
-    s.log.filter((r) => r.result === 'sold').forEach((r) => rows.push([U.byId[r.player].name, U.LABEL[U.byId[r.player].cat], s.teams[r.team], r.kind === 'pkr' ? 'Direct signing' : 'Points auction', r.kind === 'pts' ? r.price : '', r.kind === 'pkr' ? r.price : '']));
+    const rows = [['Player', 'Category', 'Team', 'How', 'Points']];
+    s.teams.forEach((n, t) => rows.push([cap(t), 'Silver', n, 'Captain', '']));
+    s.log.filter((r) => r.result === 'sold').forEach((r) => rows.push([U.byId[r.player].name, U.LABEL[U.byId[r.player].cat], s.teams[r.team], 'Auction', r.price]));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
     a.download = 'ucl-auction-results.csv'; a.click();
@@ -337,7 +319,6 @@
   const doers = {
     draw() { const ids = U.upNext(now()); go('draw', { player: ids[Math.floor(Math.random() * ids.length)] }); },
     bid(d) { go('bid', { team: +d.team, amount: +d.amount }); },
-    nominate(d) { go('nominate', { player: d.player }); },
     undo, record, rules, csv,
     close() { $('sheet').close(); },
     mute() { muted = !muted; save(MUTE_KEY, muted); tools(); },
@@ -347,7 +328,7 @@
     restart() { sheet('<h2 id="sheet-title">Start over?</h2><p style="margin:12px 0 24px">Every bid and sale is cleared. Team names and photos stay</p><div class="row"><button class="btn quiet" data-do="close">Keep going</button><button class="btn" data-do="wipe">Clear the auction</button></div>', true); },
     wipe() {
       const s = now(), n = U.create();
-      n.teams = s.teams; n.pkrStep = s.pkrStep; history = [n];
+      n.teams = s.teams; history = [n];
       store(); $('sheet').close(); screen = ''; render();
     },
   };
@@ -361,12 +342,6 @@
     const t = e.target;
     if (t.dataset.photo && t.files[0]) addPhoto(t.dataset.photo, t.files[0]);
     else if (t.dataset.team !== undefined && t.classList.contains('tm')) { go('rename', { team: +t.dataset.team, name: t.value }); screen = ''; setTimeout(render); }
-    else if (t.dataset.step !== undefined) { go('pkrStep', { step: Number(t.value) }); t.value = now().pkrStep; }
-  });
-  document.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = e.target;
-    go('bid', { team: +f.dataset.team, amount: Number(f.elements.amount.value.replace(/[,\s]/g, '') || NaN) });
   });
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || stageOnly || $('sheet').open || e.target.closest('input')) return;

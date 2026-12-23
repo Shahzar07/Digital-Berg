@@ -6,7 +6,7 @@
   --ink:#14171a; --paper:#fff;
   --line:rgb(20 23 26/.16); --soft:rgb(20 23 26/.72);
   --platinum:#dde5e6; --gold:#e9b02c; --silver:#a9b0b2;
-  --note:#9cc6a8;                       /* the ten rupee note */
+  --note:#9cc6a8; 
   --t0:#b3261e; --t1:#1c4a97; --t2:#0e5a43;
   --field:var(--platinum); --on:var(--ink);
   --ease:cubic-bezier(.22,1,.36,1);
@@ -23,7 +23,6 @@ body{
 body[data-field=platinum]{--field:var(--platinum)}
 body[data-field=gold]{--field:var(--gold)}
 body[data-field=silver]{--field:var(--silver)}
-body[data-field=note]{--field:var(--note)}
 body[data-field=paper]{--field:var(--paper)}
 body[data-field=t0]{--field:var(--t0);--on:#fff}
 body[data-field=t1]{--field:var(--t1);--on:#fff}
@@ -59,7 +58,6 @@ body[data-field^=t] main .btn:hover{background:#e8eaeb}
 .order li.done{opacity:.28}
 .order li.now{box-shadow:0 0 0 2px var(--ink),0 0 0 4px #fff}
 .order li.platinum{background:var(--platinum)}.order li.gold{background:var(--gold)}.order li.silver{background:var(--silver)}
-.order li.note{background:var(--note)}
 .tools{display:flex;gap:4px}
 .tools button{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;font-size:15px;transition:background-color .15s var(--ease)}
 .tools button:hover:not(:disabled){background:#2c3237}
@@ -79,8 +77,8 @@ body[data-field^=t] main .btn:hover{background:#e8eaeb}
 .head p{margin-top:12px;font-size:18px;color:var(--soft);max-width:62ch}
 .fields{display:flex;gap:12px;align-items:end;flex:0 1 640px}
 .fields label{flex:1;font-size:15px;color:var(--soft)}
-.fields input,.jump input{width:100%;height:48px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:18px;font-weight:500}
-.fields input:focus,.jump input:focus{outline:3px solid var(--ink);outline-offset:0;border-color:transparent}
+.fields input{width:100%;height:48px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:18px;font-weight:500}
+.fields input:focus{outline:3px solid var(--ink);outline-offset:0;border-color:transparent}
 .fields .tm{border-bottom:6px solid var(--c)}
 .wall{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 .tile{position:relative;display:flex;flex-direction:column;padding:0;border:0;text-align:left;overflow:hidden;background:var(--k);color:var(--kt,var(--ink));cursor:pointer}
@@ -90,12 +88,7 @@ body[data-field^=t] main .btn:hover{background:#e8eaeb}
 .tile small{display:block;margin-top:4px;font-size:15px;line-height:20px}
 .tile .add{position:absolute;top:8px;left:8px;padding:4px 8px;border-radius:4px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transition:opacity .15s var(--ease)}
 label.tile:hover .add,label.tile:focus-within .add{opacity:1}
-label.tile:focus-within,button.tile:focus-visible{outline:4px solid var(--ink);outline-offset:-4px;z-index:1}
-.tile[disabled],.tile.off{cursor:default}
-.tile[disabled] .pic,.tile.off .pic{opacity:.35}
-button.tile:not([disabled]) .cap{transition:background-color .15s var(--ease),color .15s var(--ease)}
-button.tile:not([disabled]):hover .cap{background:var(--ink);color:#fff}
-.k-platinum{--k:var(--platinum)}.k-gold{--k:var(--gold)}.k-silver{--k:var(--silver)}
+label.tile:focus-within,.k-platinum{--k:var(--platinum)}.k-gold{--k:var(--gold)}.k-silver{--k:var(--silver)}
 .k-0{--k:var(--t0);--kt:#fff}.k-1{--k:var(--t1);--kt:#fff}.k-2{--k:var(--t2);--kt:#fff}
 .go{display:flex;flex-direction:column;justify-content:end;gap:8px;padding:16px 12px;border:0;text-align:left;background:var(--note);color:var(--ink);transition:background-color .15s var(--ease)}
 button.go:hover{background:#b3d6bc}
@@ -121,7 +114,7 @@ button.go:focus-visible{outline-offset:-4px;outline-width:4px}
 body:not([data-field^=t]) .lot>.pic{background:none}
 .info{position:relative;z-index:1;container-type:size;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:20px 24px 20px 40px}
 .meta{font-size:clamp(18px,1.5vw,26px);font-weight:500}
-.name{font:600 clamp(76px,min(44cqh,38cqw),400px)/.76 var(--display);letter-spacing:-.02em;padding:.05em 0 .06em;margin-left:-.03em;white-space:nowrap}
+.name{font:600 clamp(76px,min(44cqh,calc(290cqw/var(--n))),400px)/.76 var(--display);letter-spacing:-.02em;padding:.05em 0 .06em;margin-left:-.03em;white-space:nowrap}
 .mid{--ph:clamp(64px,calc(56cqh - 110px),240px);display:flex;align-items:center;gap:clamp(40px,5cqw,72px)}
 .wicket{height:var(--ph);width:auto;margin-right:calc(var(--ph)*.16);overflow:visible;flex:none}
 .wicket g{transform-box:fill-box;transform-origin:50% 100%;transition:transform .42s var(--ease)}
@@ -141,7 +134,6 @@ body:not([data-field^=t]) .lot>.pic{background:none}
 .plate::before,.plate::after{content:"";position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:var(--field);transition:background-color .5s var(--ease)}
 .plate::before{left:10px}.plate::after{right:10px}
 .plate.hang{animation:hang .42s var(--ease)}
-.plate.rs{font-size:calc(var(--ph)*.48)}
 @keyframes hang{from{transform:translateY(-14px) rotate(-3deg);opacity:0}}
 .who{font-size:20px;line-height:1.3}
 .who b{display:block;font:600 clamp(32px,3.6vw,64px)/.95 var(--display)}
@@ -169,6 +161,7 @@ body:not([data-field^=t]) .lot>.pic{background:none}
 .squad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px;font:500 21px/20px var(--display)}
 .squad li{padding:4px 8px 6px;border-radius:4px;background:rgb(0 0 0/.24);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .squad li span{display:block;font:400 14px/18px Sofia,sans-serif;opacity:.86}
+.squad li.long{font-size:17px;padding-inline:6px}
 .squad li.open{background:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.4)}
 .jump{display:flex;gap:4px;margin-top:12px}
 .jump button{min-height:52px;border:0;border-radius:8px;font-weight:600;font-size:18px;background:rgb(0 0 0/.26);color:#fff;padding:0 14px;transition:background-color .15s var(--ease),transform .15s var(--ease)}
@@ -179,8 +172,6 @@ body:not([data-field^=t]) .lot>.pic{background:none}
 .jump .main:hover:not(:disabled){background:#e8eaeb}
 .jump .main:disabled{opacity:1;background:rgb(0 0 0/.24);color:#fff;font-size:18px}
 .jump .main:disabled kbd{display:none}
-.jump form{display:flex;flex:0 1 96px}
-.jump input{height:52px;margin:0;border-color:transparent}
 .stage-only .jump,.stage-only .act .btn,.stage-only .tools{display:none}
 
 /* Results */
@@ -252,7 +243,7 @@ body[data-field^=t] .team.lead{transform:none}
   .info{display:contents;container-type:normal}
   .lot>.pic{grid-row:1/3;height:auto;min-height:210px}
   .meta{padding:16px 12px 0;font-size:16px;align-self:end}
-  .name{padding:4px 12px 16px;font-size:19vw;margin:0}
+  .name{padding:4px 12px 16px;font-size:min(19vw,calc(148vw/var(--n)));margin:0}
   .mid,.act{grid-column:1/-1;padding:16px 16px 0}
   .act{padding-bottom:40px}.act .btn{flex:1}
   .mid{--ph:96px;flex-wrap:wrap;gap:16px 40px}.plates{gap:4px}

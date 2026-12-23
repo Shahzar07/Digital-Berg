@@ -8,4 +8,5 @@ window.UCL_PHOTOS = {
   'muazz': 'photos/muazz.webp',
   'ahad': 'photos/ahad.webp',
   'tehami': 'photos/tehami.webp',
+  'basit': 'photos/basit.webp',
 };

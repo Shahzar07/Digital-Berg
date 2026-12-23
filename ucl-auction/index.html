@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UCL player auction</title>
+<meta name="claude:search" content="A live player auction board for the University Cricket League. The auctioneer brings out one player at a time, three teams bid from a 100 point purse, and stumps fall as the bid is called once, twice and sold. Full-screen colour fields change with each category. Also: cricket draft, IPL-style auction, bidding scoreboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14171a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <span class="mark">UCL</span>
+  <div id="order" class="order"></div>
+  <nav id="tools" class="tools"></nav>
+</header>
+<main id="main"></main>
+<section id="teams" class="teams" aria-label="Teams"></section>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+<p id="say" class="sr" aria-live="assertive"></p>
+<p id="toast" class="toast" role="status"></p>
+<script src="engine.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
